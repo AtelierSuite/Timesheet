@@ -14,8 +14,7 @@ struct WorkingHourAppShortcuts: AppShortcutsProvider {
             intent: QuickClockInIntent(),
             phrases: [
                 "Clock in with \(.applicationName)",
-                "Start work in \(.applicationName)",
-                "\(.applicationName)で出勤"
+                "Start work in \(.applicationName)"
             ],
             shortTitle: "TimeClock.Work.ClockIn",
             systemImageName: "figure.walk.arrival"
@@ -24,8 +23,7 @@ struct WorkingHourAppShortcuts: AppShortcutsProvider {
             intent: QuickClockOutIntent(),
             phrases: [
                 "Clock out with \(.applicationName)",
-                "End work in \(.applicationName)",
-                "\(.applicationName)で退勤"
+                "End work in \(.applicationName)"
             ],
             shortTitle: "TimeClock.Work.ClockOut",
             systemImageName: "figure.walk.departure"

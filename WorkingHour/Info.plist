@@ -2,6 +2,25 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>INAlternativeAppNames</key>
+	<array>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>タイムシート</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>たいむしーと</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Working Hour</string>
+		</dict>
+	</array>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Timesheet uses your location to automatically clock you in and out when you arrive at or leave your workplace.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>Timesheet uses your location to automatically clock you in and out when you arrive at or leave your workplace.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Timesheet uses your location to set up workplace geofences for automatic clock-in and clock-out.</string>
 	<key>NSUbiquitousContainers</key>
 	<dict>
 		<key>iCloud.com.tsubuzaki.WorkingHour</key>
@@ -22,11 +41,5 @@
 	</array>
 	<key>UIFileSharingEnabled</key>
 	<true/>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Timesheet uses your location to automatically clock you in and out when you arrive at or leave your workplace.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Timesheet uses your location to set up workplace geofences for automatic clock-in and clock-out.</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Timesheet uses your location to automatically clock you in and out when you arrive at or leave your workplace.</string>
 </dict>
 </plist>
