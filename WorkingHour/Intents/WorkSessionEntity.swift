@@ -62,13 +62,13 @@ struct WorkSessionEntity: IndexedEntity {
         return "\(start) – \(end)"
     }
 
+    var hideInSpotlight: Bool { true }
+
     var attributeSet: CSSearchableItemAttributeSet {
         let attributes = defaultAttributeSet
         attributes.startDate = clockIn
         attributes.endDate = clockOut
-        attributes.contentDescription = [timeRangeText, WorkSessionStore.durationText(hoursWorked * 3600), tasks]
-            .filter { !$0.isEmpty }
-            .joined(separator: "\n")
+        attributes.contentDescription = "\(timeRangeText)\n\(WorkSessionStore.durationText(hoursWorked * 3600))"
         attributes.keywords = [
             String(localized: "Intent.WorkSession.Type"),
             clockIn.formatted(.dateTime.weekday(.wide)),
