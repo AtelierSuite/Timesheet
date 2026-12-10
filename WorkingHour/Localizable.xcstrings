@@ -43777,7 +43777,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The user isn't clocked in. Clock in first to start a break."
+            "value" : "You're not clocked in. Clock in first to start a break."
           }
         },
         "ja" : {
@@ -43793,7 +43793,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The user is already on a break."
+            "value" : "You're already on a break."
           }
         },
         "ja" : {
@@ -43809,7 +43809,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The user isn't on a break."
+            "value" : "You're not on a break."
           }
         },
         "ja" : {
