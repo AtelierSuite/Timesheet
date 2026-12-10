@@ -30,16 +30,184 @@
     "NSLocationAlwaysAndWhenInUseUsageDescription" : {
       "comment" : "Privacy - Location Always and When In Use Usage Description",
       "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet използва местоположението ви, за да отбелязва автоматично началото и края на работа, когато пристигнете на работното място или го напуснете."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet používá vaši polohu k automatickému zaznamenání příchodu a odchodu, když dorazíte na pracoviště nebo z něj odejdete."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet bruger din lokalitet til automatisk at stemple dig ind og ud, når du ankommer til eller forlader din arbejdsplads."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet verwendet deinen Standort, um dich automatisch ein- und auszustempeln, wenn du an deinem Arbeitsort ankommst oder ihn verlässt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Timesheet χρησιμοποιεί την τοποθεσία σας για αυτόματη καταγραφή προσέλευσης και αποχώρησης όταν φτάνετε ή φεύγετε από τον χώρο εργασίας σας."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Timesheet uses your location to automatically clock you in and out when you arrive at or leave your workplace."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet usa tu ubicación para fichar la entrada y la salida automáticamente cuando llegas a tu lugar de trabajo o te vas de él."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet kasutab sinu asukohta, et töökohta jõudes ja sealt lahkudes tööaega automaatselt alustada ja lõpetada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet käyttää sijaintiasi leimatakseen sinut automaattisesti sisään ja ulos, kun saavut työpaikalle tai lähdet sieltä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet utilise votre position pour pointer automatiquement votre arrivée et votre départ lorsque vous arrivez sur votre lieu de travail ou le quittez."
+          }
+        },
+        "ga" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úsáideann Timesheet do shuíomh chun tú a chlogáil isteach agus amach go huathoibríoch nuair a shroicheann tú d'ionad oibre nó nuair a fhágann tú é."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet koristi vašu lokaciju za automatski početak i kraj rada kada stignete na radno mjesto ili ga napustite."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Timesheet a tartózkodási helyed alapján automatikusan rögzíti a munkakezdést és a munka végét, amikor megérkezel a munkahelyedre vagy elhagyod azt."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet usa la tua posizione per timbrare automaticamente entrata e uscita quando arrivi al luogo di lavoro o te ne vai."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "職場に到着した時や離れた時に自動的に出勤・退勤を記録するために位置情報を使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet는 근무지에 도착하거나 떠날 때 자동으로 출퇴근을 기록하기 위해 사용자의 위치를 사용합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet naudoja jūsų buvimo vietą, kad automatiškai pažymėtų darbo pradžią ir pabaigą, kai atvykstate į darbo vietą arba ją paliekate."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet izmanto jūsu atrašanās vietu, lai automātiski atzīmētu darba sākumu un beigas, kad ierodaties darbavietā vai to atstājat."
+          }
+        },
+        "mt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet juża l-lokazzjoni tiegħek biex jirreġistra d-dħul u l-ħruġ tiegħek awtomatikament meta tasal fil-post tax-xogħol jew titlaq minnu."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet gebruikt je locatie om je automatisch in en uit te klokken wanneer je op je werkplek aankomt of deze verlaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet używa Twojej lokalizacji, aby automatycznie rejestrować rozpoczęcie i zakończenie pracy, gdy przybywasz do miejsca pracy lub je opuszczasz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Timesheet usa a sua localização para registar automaticamente a entrada e a saída quando chega ou sai do seu local de trabalho."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet folosește localizarea dvs. pentru a ponta automat intrarea și ieșirea când ajungeți la locul de muncă sau plecați de acolo."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet používa vašu polohu na automatické zaznamenanie príchodu a odchodu, keď dorazíte na pracovisko alebo ho opustíte."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet uporablja vašo lokacijo za samodejno beleženje prihoda in odhoda, ko pridete na delovno mesto ali ga zapustite."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet använder din plats för att automatiskt stämpla in och ut dig när du kommer till eller lämnar din arbetsplats."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet ใช้ตำแหน่งของคุณเพื่อลงเวลาเข้าและออกงานโดยอัตโนมัติเมื่อคุณมาถึงหรือออกจากสถานที่ทำงาน"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet sử dụng vị trí của bạn để tự động vào ca và tan ca khi bạn đến hoặc rời nơi làm việc."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet 使用你的位置，在你到达或离开工作地点时自动上下班打卡。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet 使用你的位置，在你抵達或離開工作地點時自動上下班打卡。"
           }
         }
       }
@@ -47,10 +215,88 @@
     "NSLocationAlwaysUsageDescription" : {
       "comment" : "Privacy - Location Always Usage Description",
       "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet използва местоположението ви, за да отбелязва автоматично началото и края на работа, когато пристигнете на работното място или го напуснете."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet používá vaši polohu k automatickému zaznamenání příchodu a odchodu, když dorazíte na pracoviště nebo z něj odejdete."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet bruger din lokalitet til automatisk at stemple dig ind og ud, når du ankommer til eller forlader din arbejdsplads."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet verwendet deinen Standort, um dich automatisch ein- und auszustempeln, wenn du an deinem Arbeitsort ankommst oder ihn verlässt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Timesheet χρησιμοποιεί την τοποθεσία σας για αυτόματη καταγραφή προσέλευσης και αποχώρησης όταν φτάνετε ή φεύγετε από τον χώρο εργασίας σας."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Timesheet uses your location to automatically clock you in and out when you arrive at or leave your workplace."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet usa tu ubicación para fichar la entrada y la salida automáticamente cuando llegas a tu lugar de trabajo o te vas de él."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet kasutab sinu asukohta, et töökohta jõudes ja sealt lahkudes tööaega automaatselt alustada ja lõpetada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet käyttää sijaintiasi leimatakseen sinut automaattisesti sisään ja ulos, kun saavut työpaikalle tai lähdet sieltä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet utilise votre position pour pointer automatiquement votre arrivée et votre départ lorsque vous arrivez sur votre lieu de travail ou le quittez."
+          }
+        },
+        "ga" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úsáideann Timesheet do shuíomh chun tú a chlogáil isteach agus amach go huathoibríoch nuair a shroicheann tú d'ionad oibre nó nuair a fhágann tú é."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet koristi vašu lokaciju za automatski početak i kraj rada kada stignete na radno mjesto ili ga napustite."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Timesheet a tartózkodási helyed alapján automatikusan rögzíti a munkakezdést és a munka végét, amikor megérkezel a munkahelyedre vagy elhagyod azt."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet usa la tua posizione per timbrare automaticamente entrata e uscita quando arrivi al luogo di lavoro o te ne vai."
           }
         },
         "ja" : {
@@ -58,22 +304,280 @@
             "state" : "translated",
             "value" : "職場に到着した時や離れた時に自動的に出勤・退勤を記録するために位置情報を使用します。"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet는 근무지에 도착하거나 떠날 때 자동으로 출퇴근을 기록하기 위해 사용자의 위치를 사용합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet naudoja jūsų buvimo vietą, kad automatiškai pažymėtų darbo pradžią ir pabaigą, kai atvykstate į darbo vietą arba ją paliekate."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet izmanto jūsu atrašanās vietu, lai automātiski atzīmētu darba sākumu un beigas, kad ierodaties darbavietā vai to atstājat."
+          }
+        },
+        "mt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet juża l-lokazzjoni tiegħek biex jirreġistra d-dħul u l-ħruġ tiegħek awtomatikament meta tasal fil-post tax-xogħol jew titlaq minnu."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet gebruikt je locatie om je automatisch in en uit te klokken wanneer je op je werkplek aankomt of deze verlaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet używa Twojej lokalizacji, aby automatycznie rejestrować rozpoczęcie i zakończenie pracy, gdy przybywasz do miejsca pracy lub je opuszczasz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Timesheet usa a sua localização para registar automaticamente a entrada e a saída quando chega ou sai do seu local de trabalho."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet folosește localizarea dvs. pentru a ponta automat intrarea și ieșirea când ajungeți la locul de muncă sau plecați de acolo."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet používa vašu polohu na automatické zaznamenanie príchodu a odchodu, keď dorazíte na pracovisko alebo ho opustíte."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet uporablja vašo lokacijo za samodejno beleženje prihoda in odhoda, ko pridete na delovno mesto ali ga zapustite."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet använder din plats för att automatiskt stämpla in och ut dig när du kommer till eller lämnar din arbetsplats."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet ใช้ตำแหน่งของคุณเพื่อลงเวลาเข้าและออกงานโดยอัตโนมัติเมื่อคุณมาถึงหรือออกจากสถานที่ทำงาน"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet sử dụng vị trí của bạn để tự động vào ca và tan ca khi bạn đến hoặc rời nơi làm việc."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet 使用你的位置，在你到达或离开工作地点时自动上下班打卡。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet 使用你的位置，在你抵達或離開工作地點時自動上下班打卡。"
+          }
         }
       }
     },
     "NSLocationWhenInUseUsageDescription" : {
       "comment" : "Privacy - Location When In Use Usage Description",
       "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet използва местоположението ви, за да настрои геозони за работните места за автоматично отбелязване на начало и край на работа."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet používá vaši polohu k nastavení geografických zón pracovišť pro automatický příchod a odchod."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet bruger din lokalitet til at konfigurere geofences for arbejdspladser til automatisk ind- og udstempling."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet verwendet deinen Standort, um Geofences für Arbeitsorte zum automatischen Ein- und Ausstempeln einzurichten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Timesheet χρησιμοποιεί την τοποθεσία σας για να ορίσει γεωπεριοχές χώρων εργασίας για αυτόματη καταγραφή προσέλευσης και αποχώρησης."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Timesheet uses your location to set up workplace geofences for automatic clock-in and clock-out."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet usa tu ubicación para configurar geovallas en tus lugares de trabajo y fichar la entrada y la salida automáticamente."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet kasutab sinu asukohta töökohtade geopiirdealade seadistamiseks, et tööaega automaatselt alustada ja lõpetada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet käyttää sijaintiasi työpaikkojen geoaitojen määrittämiseen automaattista sisään- ja ulosleimausta varten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet utilise votre position pour configurer les zones géographiques de vos lieux de travail afin de pointer automatiquement."
+          }
+        },
+        "ga" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úsáideann Timesheet do shuíomh chun geofhálta ionad oibre a shocrú le haghaidh clogáil isteach agus amach uathoibríoch."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet koristi vašu lokaciju za postavljanje geoograda radnih mjesta radi automatskog početka i kraja rada."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Timesheet a tartózkodási helyed alapján állítja be a munkahelyek geokerítését az automatikus munkakezdéshez és -befejezéshez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet usa la tua posizione per configurare i geofence dei luoghi di lavoro per la timbratura automatica."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "自動出勤・退勤のための職場ジオフェンスを設定するために位置情報を使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet는 자동 출퇴근 기록을 위한 근무지 지오펜스를 설정하기 위해 사용자의 위치를 사용합니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet naudoja jūsų buvimo vietą, kad nustatytų darbo vietų geografines zonas automatiniam darbo pradžios ir pabaigos žymėjimui."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet izmanto jūsu atrašanās vietu, lai iestatītu darbavietu ģeožogus automātiskai darba sākuma un beigu atzīmēšanai."
+          }
+        },
+        "mt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet juża l-lokazzjoni tiegħek biex jissettja l-geofences tal-postijiet tax-xogħol għar-reġistrazzjoni awtomatika tad-dħul u l-ħruġ."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet gebruikt je locatie om geofences voor werkplekken in te stellen voor automatisch in- en uitklokken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet używa Twojej lokalizacji, aby skonfigurować geofencing miejsc pracy do automatycznej rejestracji rozpoczęcia i zakończenia pracy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Timesheet usa a sua localização para configurar as áreas de geofencing dos locais de trabalho para o registo automático de entrada e saída."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet folosește localizarea dvs. pentru a configura zonele de geofencing ale locurilor de muncă pentru pontajul automat de intrare și ieșire."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet používa vašu polohu na nastavenie geografických zón pracovísk pre automatický príchod a odchod."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet uporablja vašo lokacijo za nastavitev geografskih območij delovnih mest za samodejno beleženje prihoda in odhoda."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet använder din plats för att ställa in geostaket för arbetsplatser för automatisk in- och utstämpling."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet ใช้ตำแหน่งของคุณเพื่อตั้งค่าจีโอเฟนซ์ของสถานที่ทำงานสำหรับการลงเวลาเข้าและออกงานอัตโนมัติ"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet sử dụng vị trí của bạn để thiết lập vùng địa lý cho nơi làm việc nhằm tự động vào ca và tan ca."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet 使用你的位置来设置工作地点地理围栏，以便自动上下班打卡。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timesheet 使用你的位置來設定工作地點地理圍欄，以便自動上下班打卡。"
           }
         }
       }
