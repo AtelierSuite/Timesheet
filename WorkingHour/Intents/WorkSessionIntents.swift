@@ -1,0 +1,198 @@
+//
+//  WorkSessionIntents.swift
+//  WorkingHour
+//
+//  Created by Assistant on 2026/12/10.
+//
+
+import AppIntents
+import Foundation
+
+enum TimesheetIntentError: Error, CustomLocalizedStringResourceConvertible {
+    case sessionNotFound
+    case endBeforeStart
+    case exportFailed
+    case notClockedIn
+    case alreadyOnBreak
+    case notOnBreak
+
+    var localizedStringResource: LocalizedStringResource {
+        switch self {
+        case .sessionNotFound: "Intent.Error.SessionNotFound"
+        case .endBeforeStart: "Intent.Error.EndBeforeStart"
+        case .exportFailed: "Intent.Error.ExportFailed"
+        case .notClockedIn: "Intent.Error.NotClockedIn"
+        case .alreadyOnBreak: "Intent.Error.AlreadyOnBreak"
+        case .notOnBreak: "Intent.Error.NotOnBreak"
+        }
+    }
+}
+
+@available(iOS 27.3, *)
+enum WorkPeriod: String, AppEnum {
+    case today
+    case yesterday
+    case thisWeek
+    case lastWeek
+    case thisMonth
+    case lastMonth
+
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Intent.Period.Type"
+    static var caseDisplayRepresentations: [WorkPeriod: DisplayRepresentation] = [
+        .today: "Intent.Period.Today",
+        .yesterday: "Intent.Period.Yesterday",
+        .thisWeek: "Intent.Period.ThisWeek",
+        .lastWeek: "Intent.Period.LastWeek",
+        .thisMonth: "Intent.Period.ThisMonth",
+        .lastMonth: "Intent.Period.LastMonth"
+    ]
+
+    var localizedName: String {
+        String(localized: Self.caseDisplayRepresentations[self]?.title ?? "")
+    }
+
+    func interval(relativeTo now: Date = .now, calendar: Calendar = .current) -> DateInterval {
+        let fallback = DateInterval(start: calendar.startOfDay(for: now), duration: 86400)
+        switch self {
+        case .today:
+            return calendar.dateInterval(of: .day, for: now) ?? fallback
+        case .yesterday:
+            let date = calendar.date(byAdding: .day, value: -1, to: now) ?? now
+            return calendar.dateInterval(of: .day, for: date) ?? fallback
+        case .thisWeek:
+            return calendar.dateInterval(of: .weekOfYear, for: now) ?? fallback
+        case .lastWeek:
+            let date = calendar.date(byAdding: .weekOfYear, value: -1, to: now) ?? now
+            return calendar.dateInterval(of: .weekOfYear, for: date) ?? fallback
+        case .thisMonth:
+            return calendar.dateInterval(of: .month, for: now) ?? fallback
+        case .lastMonth:
+            let date = calendar.date(byAdding: .month, value: -1, to: now) ?? now
+            return calendar.dateInterval(of: .month, for: date) ?? fallback
+        }
+    }
+}
+
+@available(iOS 27.3, *)
+@AppIntent(.tool)
+struct GetWorkedHoursIntent {
+    static var title: LocalizedStringResource = "Intent.WorkedHours.Title"
+    static var description = IntentDescription(
+        "Intent.WorkedHours.Description",
+        searchKeywords: ["Intent.Keyword.Hours", "Intent.Keyword.Overtime", "Intent.Keyword.Total"]
+    )
+    static var openAppWhenRun: Bool = false
+
+    @Parameter(title: "Intent.Period.Type", description: "Intent.WorkedHours.Period.Description", default: .thisWeek)
+    var period: WorkPeriod
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Intent.WorkedHours.ParameterSummary \(\.$period)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<Double> & ProvidesDialog {
+        let entries = WorkSessionStore.entries(in: period.interval())
+        let total = entries.reduce(0) { $0 + WorkSessionStore.worked($1) }
+        let durationText = WorkSessionStore.durationText(total)
+        return .result(
+            value: WorkSessionStore.hours(total),
+            dialog: "Intent.WorkedHours.Result \(period.localizedName) \(durationText) \(entries.count)"
+        )
+    }
+}
+
+@available(iOS 27.3, *)
+@AppIntent(.tool)
+struct GetWorkSessionsIntent {
+    static var title: LocalizedStringResource = "Intent.GetSessions.Title"
+    static var description = IntentDescription(
+        "Intent.GetSessions.Description",
+        searchKeywords: ["Intent.Keyword.Timesheet", "Intent.Keyword.Shifts", "Intent.Keyword.History"]
+    )
+    static var openAppWhenRun: Bool = false
+
+    @Parameter(title: "Intent.GetSessions.StartDate", description: "Intent.GetSessions.StartDate.Description")
+    var startDate: Date
+
+    @Parameter(title: "Intent.GetSessions.EndDate", description: "Intent.GetSessions.EndDate.Description")
+    var endDate: Date
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Intent.GetSessions.ParameterSummary \(\.$startDate) \(\.$endDate)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<[WorkSessionEntity]> & ProvidesDialog {
+        let calendar = Calendar.current
+        let lower = calendar.startOfDay(for: min(startDate, endDate))
+        let upperDay = calendar.startOfDay(for: max(startDate, endDate))
+        let upper = calendar.date(byAdding: .day, value: 1, to: upperDay) ?? upperDay
+        let entries = WorkSessionStore.entries(in: DateInterval(start: lower, end: upper))
+        let sessions = entries.compactMap(WorkSessionEntity.init)
+        let total = entries.reduce(0) { $0 + WorkSessionStore.worked($1) }
+        let durationText = WorkSessionStore.durationText(total)
+        return .result(value: sessions, dialog: "Intent.GetSessions.Result \(sessions.count) \(durationText)")
+    }
+}
+
+@available(iOS 27.3, *)
+@AppIntent(.tool)
+struct EditWorkSessionIntent {
+    static var title: LocalizedStringResource = "Intent.EditSession.Title"
+    static var description = IntentDescription(
+        "Intent.EditSession.Description",
+        searchKeywords: ["Intent.Keyword.Fix", "Intent.Keyword.Correct", "Intent.Keyword.Change"]
+    )
+    static var openAppWhenRun: Bool = false
+
+    @Parameter(title: "Intent.WorkSession.Type", description: "Intent.EditSession.Session.Description")
+    var session: WorkSessionEntity
+
+    @Parameter(title: "Intent.WorkSession.ClockIn", description: "Intent.EditSession.ClockIn.Description")
+    var clockIn: Date?
+
+    @Parameter(title: "Intent.WorkSession.ClockOut", description: "Intent.EditSession.ClockOut.Description")
+    var clockOut: Date?
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Intent.EditSession.ParameterSummary \(\.$session)") {
+            \.$clockIn
+            \.$clockOut
+        }
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<WorkSessionEntity> & ProvidesDialog {
+        guard let entry = WorkSessionStore.entry(id: session.id),
+              let currentClockIn = entry.clockInTime else {
+            throw TimesheetIntentError.sessionNotFound
+        }
+        let newClockIn = clockIn ?? currentClockIn
+        let newClockOut = clockOut ?? entry.clockOutTime
+        if let newClockOut, newClockOut <= newClockIn {
+            throw TimesheetIntentError.endBeforeStart
+        }
+
+        let start = newClockIn.formatted(date: .abbreviated, time: .shortened)
+        let end = newClockOut?.formatted(date: .omitted, time: .shortened)
+            ?? String(localized: "Intent.WorkSession.Ongoing")
+        try await requestConfirmation(actionName: .set, dialog: "Intent.EditSession.Confirm \(start) \(end)")
+
+        let isActive = entry.clockOutTime == nil
+        entry.clockInTime = newClockIn
+        if isActive, let newClockOut {
+            await ClockService.shared
+                .clockOut(at: newClockOut, source: .intent, dismissActivityImmediately: false)?.value
+        } else {
+            entry.clockOutTime = newClockOut
+            DataManager.shared.updateClockEntry(entry)
+            if isActive, let sessionData = entry.toWorkSessionData() {
+                await LiveActivities.updateActivity(with: sessionData)
+            }
+        }
+
+        guard let updated = WorkSessionEntity(entry) else { throw TimesheetIntentError.sessionNotFound }
+        return .result(value: updated, dialog: "Intent.EditSession.Result \(start) \(end)")
+    }
+}

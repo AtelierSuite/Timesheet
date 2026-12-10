@@ -15,7 +15,10 @@ import Foundation
 
 struct QuickClockInIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "TimeClock.Work.ClockIn"
-    static var description = IntentDescription("TimeClock.Work.StartSession")
+    static var description = IntentDescription(
+        "Intent.ClockIn.Description",
+        searchKeywords: ["Intent.Keyword.StartWork", "Intent.Keyword.Punch"]
+    )
     static var openAppWhenRun: Bool = false
 
     @MainActor
@@ -33,7 +36,10 @@ struct QuickClockInIntent: LiveActivityIntent {
 
 struct QuickClockOutIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "TimeClock.Work.ClockOut"
-    static var description = IntentDescription("TimeClock.Work.ClockOutSession")
+    static var description = IntentDescription(
+        "Intent.ClockOut.Description",
+        searchKeywords: ["Intent.Keyword.FinishWork", "Intent.Keyword.Punch"]
+    )
     static var openAppWhenRun: Bool = false
 
     @MainActor
