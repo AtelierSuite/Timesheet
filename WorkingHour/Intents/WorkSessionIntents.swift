@@ -19,6 +19,7 @@ enum TimesheetIntentError: Error, CustomLocalizedStringResourceConvertible {
     case breaksOutsideSession
     case timeInFuture
     case nothingToChange
+    case noSessionsInMonth(String)
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
@@ -32,6 +33,7 @@ enum TimesheetIntentError: Error, CustomLocalizedStringResourceConvertible {
         case .breaksOutsideSession: "Intent.Error.BreaksOutsideSession"
         case .timeInFuture: "Intent.Error.TimeInFuture"
         case .nothingToChange: "Intent.Error.NothingToChange"
+        case .noSessionsInMonth(let month): "Intent.Error.NoSessionsInMonth \(month)"
         }
     }
 }

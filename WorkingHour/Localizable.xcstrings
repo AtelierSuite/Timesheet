@@ -45095,6 +45095,22 @@
           }
         }
       }
+    },
+    "Intent.Error.NoSessionsInMonth %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no completed work sessions in %@, so there's nothing to export. Check the month."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@には完了した勤務セッションがないため、書き出す内容がありません。月を確認してください。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -137,10 +137,14 @@ struct ExportReportIntent {
         }
         let resolvedFormat: ReportFormat = (kind == .overtime && format == .pdf) ? .excel : format
 
+        let monthText = date.formatted(.dateTime.month(.wide).year())
         let exporter = TimesheetExporter(
             modelContext: WorkSessionStore.modelContext,
             settingsManager: SettingsManager.shared
         )
+        guard exporter.fetchEntries(month: monthNumber, year: year).contains(where: { $0.clockOutTime != nil }) else {
+            throw TimesheetIntentError.noSessionsInMonth(monthText)
+        }
         guard let url = exporter.export(exportFormat, month: monthNumber, year: year) else {
             throw TimesheetIntentError.exportFailed
         }
@@ -148,7 +152,6 @@ struct ExportReportIntent {
         let data = try Data(contentsOf: url)
         let file = IntentFile(data: data, filename: url.lastPathComponent, type: resolvedFormat.contentType)
         let report = TimesheetReportEntity(file: file, month: date, format: resolvedFormat)
-        let monthText = date.formatted(.dateTime.month(.wide).year())
         return .result(value: report, dialog: "Intent.Export.Result \(monthText)")
     }
 }
