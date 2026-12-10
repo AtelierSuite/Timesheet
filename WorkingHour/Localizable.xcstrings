@@ -45031,6 +45031,22 @@
           }
         }
       }
+    },
+    "Intent.Error.SessionTooLong" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A session can't be longer than 24 hours. Check the clock-in and clock-out dates."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1つのセッションは24時間を超えられません。出勤日と退勤日を確認してください。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -15,6 +15,7 @@ enum TimesheetIntentError: Error, CustomLocalizedStringResourceConvertible {
     case notClockedIn
     case alreadyOnBreak
     case notOnBreak
+    case sessionTooLong
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
@@ -24,6 +25,7 @@ enum TimesheetIntentError: Error, CustomLocalizedStringResourceConvertible {
         case .notClockedIn: "Intent.Error.NotClockedIn"
         case .alreadyOnBreak: "Intent.Error.AlreadyOnBreak"
         case .notOnBreak: "Intent.Error.NotOnBreak"
+        case .sessionTooLong: "Intent.Error.SessionTooLong"
         }
     }
 }
@@ -155,6 +157,8 @@ struct EditWorkSessionIntent {
     @Parameter(title: "Intent.WorkSession.ClockOut", description: "Intent.EditSession.ClockOut.Description")
     var clockOut: Date?
 
+    static let maximumSessionLength: TimeInterval = 24 * 3600
+
     static var parameterSummary: some ParameterSummary {
         Summary("Intent.EditSession.ParameterSummary \(\.$session)") {
             \.$clockIn
@@ -173,9 +177,12 @@ struct EditWorkSessionIntent {
         if let newClockOut, newClockOut <= newClockIn {
             throw TimesheetIntentError.endBeforeStart
         }
+        if let newClockOut, newClockOut.timeIntervalSince(newClockIn) > Self.maximumSessionLength {
+            throw TimesheetIntentError.sessionTooLong
+        }
 
         let start = newClockIn.formatted(date: .abbreviated, time: .shortened)
-        let end = newClockOut?.formatted(date: .omitted, time: .shortened)
+        let end = newClockOut?.formatted(date: .abbreviated, time: .shortened)
             ?? String(localized: "Intent.WorkSession.Ongoing")
         try await requestConfirmation(actionName: .set, dialog: "Intent.EditSession.Confirm \(start) \(end)")
 
