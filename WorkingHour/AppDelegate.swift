@@ -35,6 +35,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         // launch is delivered, and resume session upkeep if a session is open.
         GeofencingManager.shared.bootstrap()
 
+        if #available(iOS 27.3, *) {
+            WorkSessionIndexer.startObserving()
+        }
+
         return true
     }
 }
