@@ -169,7 +169,10 @@ enum WorkSessionStore {
 @MainActor
 enum WorkSessionIndexer {
     private static var pendingTask: Task<Void, Never>?
-    private static var indexedIDs: Set<String>?
+
+    private static var stateURL: URL {
+        URL.applicationSupportDirectory.appending(path: "WorkSessionIndex.json")
+    }
 
     static func startObserving() {
         NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { _ in
@@ -189,22 +192,47 @@ enum WorkSessionIndexer {
         }
     }
 
+    private static func signature(of entity: WorkSessionEntity) -> String {
+        let clockOut = entity.clockOut.map { "\($0.timeIntervalSince1970)" } ?? "open"
+        let clockIn = "\(entity.clockIn.timeIntervalSince1970)"
+        return [clockIn, clockOut, "\(entity.breakMinutes)", "\(entity.hoursWorked)", entity.tasks]
+            .joined(separator: "|")
+    }
+
+    private static func loadState() -> [String: String]? {
+        guard let data = try? Data(contentsOf: stateURL) else { return nil }
+        return try? JSONDecoder().decode([String: String].self, from: data)
+    }
+
+    private static func saveState(_ state: [String: String]) {
+        do {
+            try FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
+            try JSONEncoder().encode(state).write(to: stateURL, options: .atomic)
+        } catch {
+            log("WorkSessionIndexer: Error saving state: \(error)", prefix: "HINA")
+        }
+    }
+
     private static func reindex() async {
         let entities = WorkSessionStore.allEntries().compactMap(WorkSessionEntity.init)
-        let currentIDs = Set(entities.map(\.id))
+        let current = Dictionary(entities.map { ($0.id, signature(of: $0)) }, uniquingKeysWith: { first, _ in first })
+        let previous = loadState()
+        let changed = entities.filter { $0.clockOut == nil || previous?[$0.id] != current[$0.id] }
         let index = CSSearchableIndex.default()
         do {
-            if let indexedIDs {
-                let removedIDs = Array(indexedIDs.subtracting(currentIDs))
+            if let previous {
+                let removedIDs = previous.keys.filter { current[$0] == nil }
                 if !removedIDs.isEmpty {
                     try await index.deleteAppEntities(identifiedBy: removedIDs, ofType: WorkSessionEntity.self)
                 }
             } else {
                 try await index.deleteAppEntities(ofType: WorkSessionEntity.self)
             }
-            try await index.indexAppEntities(entities)
-            indexedIDs = currentIDs
-            log("WorkSessionIndexer: Indexed \(entities.count) sessions", prefix: "HINA")
+            if !changed.isEmpty {
+                try await index.indexAppEntities(changed)
+            }
+            saveState(current)
+            log("WorkSessionIndexer: Indexed \(changed.count) of \(entities.count) sessions", prefix: "HINA")
         } catch {
             log("WorkSessionIndexer: Error indexing: \(error)", prefix: "HINA")
         }
