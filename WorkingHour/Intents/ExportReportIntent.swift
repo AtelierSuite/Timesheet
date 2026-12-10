@@ -122,6 +122,9 @@ struct ExportReportIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<TimesheetReportEntity> & ProvidesDialog {
+        if kind == .overtime && format == .pdf {
+            throw TimesheetIntentError.overtimePDFUnavailable
+        }
         let date = month ?? .now
         let components = Calendar.current.dateComponents([.year, .month], from: date)
         guard let monthNumber = components.month, let year = components.year else {
@@ -135,7 +138,6 @@ struct ExportReportIntent {
         case (.overtime, .csv): .overtimeCSV
         case (.overtime, _): .overtimeExcel
         }
-        let resolvedFormat: ReportFormat = (kind == .overtime && format == .pdf) ? .excel : format
 
         let monthText = date.formatted(.dateTime.month(.wide).year())
         let exporter = TimesheetExporter(
@@ -150,8 +152,8 @@ struct ExportReportIntent {
         }
 
         let data = try Data(contentsOf: url)
-        let file = IntentFile(data: data, filename: url.lastPathComponent, type: resolvedFormat.contentType)
-        let report = TimesheetReportEntity(file: file, month: date, format: resolvedFormat)
+        let file = IntentFile(data: data, filename: url.lastPathComponent, type: format.contentType)
+        let report = TimesheetReportEntity(file: file, month: date, format: format)
         return .result(value: report, dialog: "Intent.Export.Result \(monthText)")
     }
 }

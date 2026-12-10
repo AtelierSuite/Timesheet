@@ -20,6 +20,7 @@ enum TimesheetIntentError: Error, CustomLocalizedStringResourceConvertible {
     case timeInFuture
     case nothingToChange
     case noSessionsInMonth(String)
+    case overtimePDFUnavailable
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
@@ -34,6 +35,7 @@ enum TimesheetIntentError: Error, CustomLocalizedStringResourceConvertible {
         case .timeInFuture: "Intent.Error.TimeInFuture"
         case .nothingToChange: "Intent.Error.NothingToChange"
         case .noSessionsInMonth(let month): "Intent.Error.NoSessionsInMonth \(month)"
+        case .overtimePDFUnavailable: "Intent.Error.OvertimePDFUnavailable"
         }
     }
 }

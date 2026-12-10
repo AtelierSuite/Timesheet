@@ -45111,6 +45111,22 @@
           }
         }
       }
+    },
+    "Intent.Error.OvertimePDFUnavailable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overtime reports can be exported as Excel or CSV, but not as PDF."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残業レポートはExcelまたはCSVで書き出せます。PDFには対応していません。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
