@@ -44284,38 +44284,6 @@
         }
       }
     },
-    "Intent.Export.Report.Filename" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "File Name"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ファイル名"
-          }
-        }
-      }
-    },
-    "Intent.Export.Report.Filename.Description" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The report's file name, such as 202703-Timesheet.xlsx."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レポートのファイル名。例：202703-Timesheet.xlsx"
-          }
-        }
-      }
-    },
     "Intent.Export.Report.Month" : {
       "localizations" : {
         "en" : {
@@ -45012,6 +44980,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PDF"
+          }
+        }
+      }
+    },
+    "Intent.Export.Report.File" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル"
+          }
+        }
+      }
+    },
+    "Intent.Export.Report.File.Description" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The exported report file, ready to attach to an email or share. Its name looks like 202703-Timesheet.xlsx."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書き出したレポートファイル。メールへの添付や共有に使えます。ファイル名は202703-Timesheet.xlsxのような形式です。"
+          }
+        }
+      }
+    },
+    "Intent.Export.Report.Format.Description" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file type of the report: Excel, CSV or PDF."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レポートのファイル形式（Excel、CSV、PDF）。"
           }
         }
       }

@@ -22,6 +22,14 @@ enum ReportFormat: String, AppEnum {
         .csv: "Intent.Export.Format.CSV",
         .pdf: "Intent.Export.Format.PDF"
     ]
+
+    var contentType: UTType {
+        switch self {
+        case .excel: UTType(importedAs: "org.openxmlformats.spreadsheetml.sheet")
+        case .csv: .commaSeparatedText
+        case .pdf: .pdf
+        }
+    }
 }
 
 @available(iOS 27.3, *)
@@ -40,49 +48,50 @@ enum ReportKind: String, AppEnum {
 struct TimesheetReportEntity: TransientAppEntity, Transferable {
     static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Intent.Export.Report")
 
-    @Property(title: "Intent.Export.Report.Filename", description: "Intent.Export.Report.Filename.Description")
-    var filename: String
+    @Property(title: "Intent.Export.Report.File", description: "Intent.Export.Report.File.Description")
+    var file: IntentFile
 
     @Property(title: "Intent.Export.Report.Month", description: "Intent.Export.Report.Month.Description")
     var month: Date
 
+    @Property(title: "Intent.Export.Format", description: "Intent.Export.Report.Format.Description")
     var format: ReportFormat
-    var fileURL: URL
 
     init() {
-        format = .excel
-        fileURL = URL(filePath: "/")
-        filename = ""
+        file = IntentFile(data: Data(), filename: "")
         month = .now
+        format = .excel
     }
 
-    init(fileURL: URL, month: Date, format: ReportFormat) {
-        self.format = format
-        self.fileURL = fileURL
-        filename = fileURL.lastPathComponent
+    init(file: IntentFile, month: Date, format: ReportFormat) {
+        self.file = file
         self.month = month
+        self.format = format
     }
 
     var displayRepresentation: DisplayRepresentation {
         DisplayRepresentation(
-            title: "\(filename)",
+            title: "\(file.filename)",
             subtitle: "\(month.formatted(.dateTime.month(.wide).year()))",
             image: .init(systemName: "tablecells")
         )
     }
 
     static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: UTType(importedAs: "org.openxmlformats.spreadsheetml.sheet")) {
-            SentTransferredFile($0.fileURL)
+        DataRepresentation(exportedContentType: UTType(importedAs: "org.openxmlformats.spreadsheetml.sheet")) {
+            $0.file.data
         }
+        .suggestedFileName { $0.file.filename }
         .exportingCondition { $0.format == .excel }
-        FileRepresentation(exportedContentType: .commaSeparatedText) {
-            SentTransferredFile($0.fileURL)
+        DataRepresentation(exportedContentType: .commaSeparatedText) {
+            $0.file.data
         }
+        .suggestedFileName { $0.file.filename }
         .exportingCondition { $0.format == .csv }
-        FileRepresentation(exportedContentType: .pdf) {
-            SentTransferredFile($0.fileURL)
+        DataRepresentation(exportedContentType: .pdf) {
+            $0.file.data
         }
+        .suggestedFileName { $0.file.filename }
         .exportingCondition { $0.format == .pdf }
     }
 }
@@ -135,7 +144,9 @@ struct ExportReportIntent {
             throw TimesheetIntentError.exportFailed
         }
 
-        let report = TimesheetReportEntity(fileURL: url, month: date, format: resolvedFormat)
+        let data = try Data(contentsOf: url)
+        let file = IntentFile(data: data, filename: url.lastPathComponent, type: resolvedFormat.contentType)
+        let report = TimesheetReportEntity(file: file, month: date, format: resolvedFormat)
         let monthText = date.formatted(.dateTime.month(.wide).year())
         return .result(value: report, dialog: "Intent.Export.Result \(monthText)")
     }
