@@ -14,6 +14,7 @@ import SwiftData
 struct WorkSessionEntity: IndexedEntity {
     static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Intent.WorkSession.Type")
     static var defaultQuery = WorkSessionQuery()
+    static var authenticationPolicy: IntentAuthenticationPolicy { .requiresAuthentication }
 
     var id: String
 

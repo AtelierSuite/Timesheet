@@ -84,6 +84,7 @@ struct GetWorkedHoursIntent {
         searchKeywords: ["Intent.Keyword.Hours", "Intent.Keyword.Overtime", "Intent.Keyword.Total"]
     )
     static var openAppWhenRun: Bool = false
+    static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @Parameter(title: "Intent.Period.Type", description: "Intent.WorkedHours.Period.Description", default: .thisWeek)
     var period: WorkPeriod
@@ -113,6 +114,7 @@ struct GetWorkSessionsIntent {
         searchKeywords: ["Intent.Keyword.Timesheet", "Intent.Keyword.Shifts", "Intent.Keyword.History"]
     )
     static var openAppWhenRun: Bool = false
+    static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @Parameter(title: "Intent.GetSessions.StartDate", description: "Intent.GetSessions.StartDate.Description")
     var startDate: Date
@@ -147,6 +149,7 @@ struct EditWorkSessionIntent {
         searchKeywords: ["Intent.Keyword.Fix", "Intent.Keyword.Correct", "Intent.Keyword.Change"]
     )
     static var openAppWhenRun: Bool = false
+    static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @Parameter(title: "Intent.WorkSession.Type", description: "Intent.EditSession.Session.Description")
     var session: WorkSessionEntity

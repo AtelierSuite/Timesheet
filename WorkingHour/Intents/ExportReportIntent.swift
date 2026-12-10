@@ -105,6 +105,7 @@ struct ExportReportIntent {
         searchKeywords: ["Intent.Keyword.Spreadsheet", "Intent.Keyword.Submit", "Intent.Keyword.Email"]
     )
     static var openAppWhenRun: Bool = false
+    static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @Parameter(title: "Intent.Export.Report.Month", description: "Intent.Export.Month.Description")
     var month: Date?
