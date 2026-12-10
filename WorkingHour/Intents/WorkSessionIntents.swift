@@ -99,19 +99,33 @@ struct GetWorkedHoursIntent {
     @Parameter(title: "Intent.Period.Type", description: "Intent.WorkedHours.Period.Description", default: .thisWeek)
     var period: WorkPeriod
 
+    @Parameter(title: "Intent.Export.Report.Month", description: "Intent.WorkedHours.Month.Description")
+    var month: Date?
+
     static var parameterSummary: some ParameterSummary {
-        Summary("Intent.WorkedHours.ParameterSummary \(\.$period)")
+        Summary("Intent.WorkedHours.ParameterSummary \(\.$period)") {
+            \.$month
+        }
     }
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<Double> & ProvidesDialog {
-        let entries = WorkSessionStore.entries(in: period.interval())
+        let interval: DateInterval
+        let periodName: String
+        if let month, let monthInterval = Calendar.current.dateInterval(of: .month, for: month) {
+            interval = monthInterval
+            periodName = month.formatted(.dateTime.month(.wide).year())
+        } else {
+            interval = period.interval()
+            periodName = period.localizedName
+        }
+        let entries = WorkSessionStore.entries(in: interval)
         let total = entries.reduce(0) { $0 + WorkSessionStore.worked($1) }
         let durationText = WorkSessionStore.durationText(total)
         let dialog: IntentDialog = if entries.contains(where: { $0.clockOutTime == nil }) {
-            "Intent.WorkedHours.ResultInProgress \(period.localizedName) \(durationText) \(entries.count)"
+            "Intent.WorkedHours.ResultInProgress \(periodName) \(durationText) \(entries.count)"
         } else {
-            "Intent.WorkedHours.Result \(period.localizedName) \(durationText) \(entries.count)"
+            "Intent.WorkedHours.Result \(periodName) \(durationText) \(entries.count)"
         }
         return .result(value: WorkSessionStore.hours(total), dialog: dialog)
     }

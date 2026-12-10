@@ -43953,13 +43953,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Totals the hours the user worked in Timesheet over a period such as this week or last month, excluding breaks. Returns the total in hours as a decimal."
+            "value" : "Totals the hours the user worked in Timesheet over a period such as this week or last month, or over any specific month, excluding breaks. Returns the total in hours as a decimal."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今週や先月などの期間にTimesheetで記録した勤務時間（休憩を除く）を合計します。合計を時間単位の小数で返します。"
+            "value" : "今週や先月などの期間、または任意の月にTimesheetで記録した勤務時間（休憩を除く）を合計します。合計を時間単位の小数で返します。"
           }
         }
       }
@@ -45200,6 +45200,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld件のセッション、合計%2$@です。勤務中のセッションを含みます。書き出したレポートには退勤するまで含まれません。"
+          }
+        }
+      }
+    },
+    "Intent.WorkedHours.Month.Description" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any date in a specific month to total, such as October 1 for October. When set, the period is ignored."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合計する特定の月に含まれる任意の日付（例：10月なら10月1日）。指定すると期間は無視されます。"
           }
         }
       }
