@@ -17,6 +17,7 @@ enum TimesheetIntentError: Error, CustomLocalizedStringResourceConvertible {
     case notOnBreak
     case sessionTooLong
     case breaksOutsideSession
+    case timeInFuture
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
@@ -28,6 +29,7 @@ enum TimesheetIntentError: Error, CustomLocalizedStringResourceConvertible {
         case .notOnBreak: "Intent.Error.NotOnBreak"
         case .sessionTooLong: "Intent.Error.SessionTooLong"
         case .breaksOutsideSession: "Intent.Error.BreaksOutsideSession"
+        case .timeInFuture: "Intent.Error.TimeInFuture"
         }
     }
 }
@@ -187,6 +189,10 @@ struct EditWorkSessionIntent {
         }
         let newClockIn = clockIn ?? currentClockIn
         let newClockOut = clockOut ?? entry.clockOutTime
+        let latestAllowed = Date.now.addingTimeInterval(60)
+        if newClockIn > latestAllowed || (newClockOut ?? .distantPast) > latestAllowed {
+            throw TimesheetIntentError.timeInFuture
+        }
         if let newClockOut, newClockOut <= newClockIn {
             throw TimesheetIntentError.endBeforeStart
         }

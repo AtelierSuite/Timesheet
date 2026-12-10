@@ -45063,6 +45063,22 @@
           }
         }
       }
+    },
+    "Intent.Error.TimeInFuture" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clock-in and clock-out times can't be in the future."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出勤時刻と退勤時刻に未来の時刻は指定できません。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
