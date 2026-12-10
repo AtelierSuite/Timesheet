@@ -45079,6 +45079,22 @@
           }
         }
       }
+    },
+    "Intent.Error.NothingToChange" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say which time to change: the clock-in time, the clock-out time, or both."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更する時刻（出勤時刻、退勤時刻、または両方）を指定してください。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
