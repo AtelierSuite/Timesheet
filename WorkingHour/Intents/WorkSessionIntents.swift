@@ -189,15 +189,21 @@ struct EditWorkSessionIntent {
             ?? String(localized: "Intent.WorkSession.Ongoing")
         try await requestConfirmation(actionName: .set, dialog: "Intent.EditSession.Confirm \(start) \(end)")
 
-        let isActive = entry.clockOutTime == nil
+        let isRunningSession = ClockService.shared.activeEntry()?.id == entry.id
         entry.clockInTime = newClockIn
-        if isActive, let newClockOut {
+        if isRunningSession, let newClockOut {
             await ClockService.shared
                 .clockOut(at: newClockOut, source: .intent, dismissActivityImmediately: false)?.value
         } else {
+            if entry.clockOutTime == nil, let newClockOut {
+                for openBreak in (entry.breakTimes ?? []) where openBreak.end == nil {
+                    openBreak.end = max(newClockOut, openBreak.start)
+                }
+                entry.isOnBreak = false
+            }
             entry.clockOutTime = newClockOut
             DataManager.shared.updateClockEntry(entry)
-            if isActive, let sessionData = entry.toWorkSessionData() {
+            if isRunningSession, let sessionData = entry.toWorkSessionData() {
                 await LiveActivities.updateActivity(with: sessionData)
             }
         }
