@@ -108,10 +108,12 @@ struct GetWorkedHoursIntent {
         let entries = WorkSessionStore.entries(in: period.interval())
         let total = entries.reduce(0) { $0 + WorkSessionStore.worked($1) }
         let durationText = WorkSessionStore.durationText(total)
-        return .result(
-            value: WorkSessionStore.hours(total),
-            dialog: "Intent.WorkedHours.Result \(period.localizedName) \(durationText) \(entries.count)"
-        )
+        let dialog: IntentDialog = if entries.contains(where: { $0.clockOutTime == nil }) {
+            "Intent.WorkedHours.ResultInProgress \(period.localizedName) \(durationText) \(entries.count)"
+        } else {
+            "Intent.WorkedHours.Result \(period.localizedName) \(durationText) \(entries.count)"
+        }
+        return .result(value: WorkSessionStore.hours(total), dialog: dialog)
     }
 }
 
@@ -146,7 +148,12 @@ struct GetWorkSessionsIntent {
         let sessions = entries.compactMap(WorkSessionEntity.init)
         let total = entries.reduce(0) { $0 + WorkSessionStore.worked($1) }
         let durationText = WorkSessionStore.durationText(total)
-        return .result(value: sessions, dialog: "Intent.GetSessions.Result \(sessions.count) \(durationText)")
+        let dialog: IntentDialog = if entries.contains(where: { $0.clockOutTime == nil }) {
+            "Intent.GetSessions.ResultInProgress \(sessions.count) \(durationText)"
+        } else {
+            "Intent.GetSessions.Result \(sessions.count) \(durationText)"
+        }
+        return .result(value: sessions, dialog: dialog)
     }
 }
 

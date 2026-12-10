@@ -39,7 +39,7 @@ struct WorkSessionEntity: IndexedEntity {
         id = entry.id
         clockIn = clockInTime
         clockOut = entry.clockOutTime
-        breakMinutes = Int((entry.breakTime() / 60).rounded())
+        breakMinutes = Int((WorkSessionStore.breakTaken(entry) / 60).rounded())
         hoursWorked = WorkSessionStore.hours(WorkSessionStore.worked(entry))
         tasks = (entry.tasks ?? []).map { task in
             let projectName = task.project?.name ?? String(localized: "Tasks.Others")
@@ -141,6 +141,16 @@ enum WorkSessionStore {
         let openBreak = (entry.breakTimes ?? []).first { $0.end == nil }
             .map { Date.now.timeIntervalSince($0.start) } ?? 0
         return max(Date.now.timeIntervalSince(clockInTime) - entry.breakTime() - openBreak, 0)
+    }
+
+    /// Break time on the same basis as `worked`, so the two add up to the session's length.
+    static func breakTaken(_ entry: ClockEntry) -> TimeInterval {
+        if entry.clockOutTime != nil {
+            return entry.roundedBreakTime(minutes: SettingsManager.shared.timeRoundingMinutes)
+        }
+        let openBreak = (entry.breakTimes ?? []).first { $0.end == nil }
+            .map { Date.now.timeIntervalSince($0.start) } ?? 0
+        return entry.breakTime() + openBreak
     }
 
     static func hours(_ interval: TimeInterval) -> Double {

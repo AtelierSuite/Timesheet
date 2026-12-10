@@ -45127,6 +45127,82 @@
           }
         }
       }
+    },
+    "Intent.WorkedHours.ResultInProgress %@ %@ %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: you worked %2$@ over %#@sessions@. This includes the session in progress, which exported reports leave out until you clock out."
+          },
+          "substitutions" : {
+            "sessions" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg session"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sessions"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の勤務時間は%2$@（%3$lldセッション）です。勤務中のセッションを含みます。書き出したレポートには退勤するまで含まれません。"
+          }
+        }
+      }
+    },
+    "Intent.GetSessions.ResultInProgress %lld %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Found %#@sessions@ totaling %2$@. This includes the session in progress, which exported reports leave out until you clock out."
+          },
+          "substitutions" : {
+            "sessions" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg session"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sessions"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld件のセッション、合計%2$@です。勤務中のセッションを含みます。書き出したレポートには退勤するまで含まれません。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
