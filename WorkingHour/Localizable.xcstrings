@@ -45047,6 +45047,22 @@
           }
         }
       }
+    },
+    "Intent.Error.BreaksOutsideSession" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That change would leave a break outside the session. Edit or remove the break in Timesheet first."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この変更では休憩がセッションの外に出てしまいます。先にTimesheetで休憩を編集または削除してください。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

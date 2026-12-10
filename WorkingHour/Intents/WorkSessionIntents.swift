@@ -16,6 +16,7 @@ enum TimesheetIntentError: Error, CustomLocalizedStringResourceConvertible {
     case alreadyOnBreak
     case notOnBreak
     case sessionTooLong
+    case breaksOutsideSession
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
@@ -26,6 +27,7 @@ enum TimesheetIntentError: Error, CustomLocalizedStringResourceConvertible {
         case .alreadyOnBreak: "Intent.Error.AlreadyOnBreak"
         case .notOnBreak: "Intent.Error.NotOnBreak"
         case .sessionTooLong: "Intent.Error.SessionTooLong"
+        case .breaksOutsideSession: "Intent.Error.BreaksOutsideSession"
         }
     }
 }
@@ -162,6 +164,14 @@ struct EditWorkSessionIntent {
 
     static let maximumSessionLength: TimeInterval = 24 * 3600
 
+    static func hasBreaksOutside(_ entry: ClockEntry, clockIn: Date, clockOut: Date?) -> Bool {
+        (entry.breakTimes ?? []).contains { breakTime in
+            if breakTime.start < clockIn { return true }
+            guard let clockOut else { return false }
+            return breakTime.start >= clockOut || (breakTime.end ?? breakTime.start) > clockOut
+        }
+    }
+
     static var parameterSummary: some ParameterSummary {
         Summary("Intent.EditSession.ParameterSummary \(\.$session)") {
             \.$clockIn
@@ -182,6 +192,9 @@ struct EditWorkSessionIntent {
         }
         if let newClockOut, newClockOut.timeIntervalSince(newClockIn) > Self.maximumSessionLength {
             throw TimesheetIntentError.sessionTooLong
+        }
+        if Self.hasBreaksOutside(entry, clockIn: newClockIn, clockOut: newClockOut) {
+            throw TimesheetIntentError.breaksOutsideSession
         }
 
         let start = newClockIn.formatted(date: .abbreviated, time: .shortened)
