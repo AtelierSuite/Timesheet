@@ -5,22 +5,27 @@ description: Prepare and send the user's monthly timesheet or overtime report to
 
 # Submit a Monthly Report
 
-1. Work out which month the user means. "My monthly report" with no month
-   means the month that just ended if today is in the first week of a month,
-   otherwise the current month. If that is still unclear, ask.
-2. Get the month's total so the user can spot a mistake before anything is
-   sent: use the Get Hours Worked tool for this month or last month, or the
-   Get Work Sessions tool from the first to the last day of an earlier month.
-   Tell the user the total in one sentence. If a session is still in
-   progress, say so and ask whether to clock out first.
+1. Make sure you know which month to report. If the user didn't name one,
+   ask, and suggest the month that just ended when today is early in a
+   month. Don't pick a month for them.
+2. Use the Get Hours Worked tool with that month and tell the user the total
+   in one sentence, so they can spot a mistake before anything is sent. If a
+   session is still in progress, say it isn't in the report until they clock
+   out, and ask whether to clock out first.
 3. Use the Export Report tool for that month. Use Excel unless the user asked
-   for CSV or PDF. Use the overtime report only when they mention overtime.
-4. Hand the exported file to Mail as an attachment. Use the recipient the
+   for CSV or PDF, and the overtime report only when they mention overtime.
+   If the tool says the month has no completed sessions, tell the user and
+   check the month with them. Never send an empty report.
+4. Attach the exported file to a new Mail message. Use the recipient the
    user named; if they named none, ask who it should go to. Write a short
    subject such as "Timesheet – March 2027" and a one-line body with the
    month and total hours, in the language the user spoke.
 5. Show the draft and let the user send it. Don't send without their
    confirmation.
+
+If the file can't be attached, tell the user the report is saved in the
+Exports folder of Timesheet's folder in the Files app, so they can attach it
+themselves.
 
 If the totals look wrong to the user, offer to fix individual sessions with
 the Edit Work Session tool, then export again.
