@@ -13,22 +13,51 @@ import UIKit
 extension TimesheetExporter {
 
     private enum PDFLayout {
-        // A4 in points
         static let pageSize = CGSize(width: 595.2, height: 841.8)
         static let margin = 40.0
         static let headerRowHeight = 26.0
         static let minimumRowHeight = 24.0
-        static let cellPadding = 6.0
+        static let cellPadding = 5.0
+        static let minimumRemarksWidth = 100.0
 
-        static let headerColor = UIColor(red: 0.0, green: 0.27, blue: 0.38, alpha: 1.0) // matches Excel header
+        static let headerColor = UIColor(red: 0.0, green: 0.27, blue: 0.38, alpha: 1.0)
         static let stripeColor = UIColor(red: 0.95, green: 0.95, blue: 0.97, alpha: 1.0)
         static let totalColor = UIColor(red: 0.90, green: 0.93, blue: 0.94, alpha: 1.0)
 
-        /// Column widths for: date, day, start, end, break, working time, remarks.
-        static var columnWidths: [Double] {
-            let contentWidth = pageSize.width - margin * 2
-            let fixed: [Double] = [80, 55, 48, 48, 52, 60]
-            return fixed + [contentWidth - fixed.reduce(0, +)]
+        static var contentWidth: Double {
+            pageSize.width - margin * 2
+        }
+
+        static func fontSize(for columnCount: Int) -> Double {
+            columnCount > 7 ? 9.0 : 10.0
+        }
+
+        static func columnWidths(for columns: [TimesheetColumn]) -> [Double] {
+            let weights = columns.map(baseWeight(for:))
+            if let remarksIndex = columns.firstIndex(of: .remarks) {
+                let nonRemarksSum = weights.enumerated().reduce(0.0) { partial, item in
+                    item.offset == remarksIndex ? partial : partial + item.element
+                }
+                let remaining = contentWidth - nonRemarksSum
+                if remaining >= minimumRemarksWidth {
+                    var result = weights
+                    result[remarksIndex] = remaining
+                    return result
+                }
+            }
+            let totalWeight = weights.reduce(0.0, +)
+            let scale = contentWidth / max(totalWeight, 1.0)
+            return weights.map { $0 * scale }
+        }
+
+        private static func baseWeight(for column: TimesheetColumn) -> Double {
+            switch column {
+            case .date: 68.0
+            case .day: 46.0
+            case .startTime, .endTime, .breakStart, .breakEnd, .breakTime: 46.0
+            case .workingTime: 68.0
+            case .remarks: minimumRemarksWidth
+            }
         }
     }
 
@@ -38,6 +67,9 @@ extension TimesheetExporter {
         let exportURL = exportsFolderURL.appendingPathComponent(filename)
 
         let entries = fetchEntries(month: month, year: year)
+        let columns = options.activeColumns
+        let columnWidths = PDFLayout.columnWidths(for: columns)
+        let fontSize = PDFLayout.fontSize(for: columns.count)
         let renderer = UIGraphicsPDFRenderer(
             bounds: CGRect(origin: .zero, size: PDFLayout.pageSize)
         )
@@ -45,19 +77,44 @@ extension TimesheetExporter {
         do {
             try renderer.writePDF(to: exportURL) { context in
                 var cursorY = beginPage(context, month: month, year: year)
-                cursorY = drawTableHeader(at: cursorY)
+                cursorY = drawTableHeader(
+                    columns: columns,
+                    columnWidths: columnWidths,
+                    fontSize: fontSize,
+                    at: cursorY
+                )
 
                 for entry in entries {
-                    guard let row = pdfRow(for: entry) else { continue }
-                    let rowHeight = rowHeight(for: row)
+                    guard let row = pdfRow(for: entry, columns: columns) else { continue }
+                    let rowHeight = rowHeight(for: row, columnWidths: columnWidths, fontSize: fontSize)
                     if cursorY + rowHeight > PDFLayout.pageSize.height - PDFLayout.margin {
                         cursorY = beginPage(context, month: month, year: year)
-                        cursorY = drawTableHeader(at: cursorY)
+                        cursorY = drawTableHeader(
+                            columns: columns,
+                            columnWidths: columnWidths,
+                            fontSize: fontSize,
+                            at: cursorY
+                        )
                     }
-                    cursorY = drawRow(row, at: cursorY, height: rowHeight)
+                    cursorY = drawRow(
+                        row,
+                        columnWidths: columnWidths,
+                        fontSize: fontSize,
+                        at: cursorY,
+                        height: rowHeight
+                    )
                 }
 
-                cursorY = drawTotalRow(entries, at: cursorY, in: context, month: month, year: year)
+                cursorY = drawTotalRow(
+                    entries,
+                    columns: columns,
+                    columnWidths: columnWidths,
+                    fontSize: fontSize,
+                    at: cursorY,
+                    in: context,
+                    month: month,
+                    year: year
+                )
                 drawEarningsSummary(entries, at: cursorY + 24.0)
             }
             return exportURL
@@ -69,8 +126,6 @@ extension TimesheetExporter {
 
     // MARK: Page Scaffolding
 
-    /// Starts a new page and draws the document title. Returns the y position
-    /// where content may continue.
     private func beginPage(_ context: UIGraphicsPDFRendererContext, month: Int, year: Int) -> Double {
         context.beginPage()
 
@@ -101,71 +156,104 @@ extension TimesheetExporter {
         return PDFLayout.margin + 56.0
     }
 
-    private func drawTableHeader(at cursorY: Double) -> Double {
-        let headers = [
-            String(localized: "Header.Date"),
-            String(localized: "Header.Day"),
-            String(localized: "Header.StartTime"),
-            String(localized: "Header.EndTime"),
-            String(localized: "Header.BreakTime"),
-            String(localized: "Header.WorkingTime"),
-            String(localized: "Header.Remarks")
-        ]
+    private func drawTableHeader(
+        columns: [TimesheetColumn],
+        columnWidths: [Double],
+        fontSize: Double,
+        at cursorY: Double
+    ) -> Double {
+        let headers = columns.map(\.headerTitle)
+        let font = UIFont.systemFont(ofSize: fontSize, weight: .semibold)
+        let height = measuredRowHeight(
+            for: headers,
+            columnWidths: columnWidths,
+            font: font,
+            minimumHeight: PDFLayout.headerRowHeight
+        )
 
         let rect = CGRect(
             x: PDFLayout.margin,
             y: cursorY,
-            width: PDFLayout.pageSize.width - PDFLayout.margin * 2,
-            height: PDFLayout.headerRowHeight
+            width: PDFLayout.contentWidth,
+            height: height
         )
         PDFLayout.headerColor.setFill()
         UIBezierPath(rect: rect).fill()
 
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: 10.0, weight: .semibold),
+            .font: font,
             .foregroundColor: UIColor.white
         ]
-        drawCells(headers, at: cursorY, height: PDFLayout.headerRowHeight, attributes: attributes)
-        return cursorY + PDFLayout.headerRowHeight
+        drawCells(headers, columnWidths: columnWidths, at: cursorY, height: height, attributes: attributes)
+        return cursorY + height
     }
 
     // MARK: Rows
 
-    private func pdfRow(for entry: ClockEntry) -> [String]? {
+    private func pdfRow(for entry: ClockEntry, columns: [TimesheetColumn]) -> [String]? {
         guard let clockInDate = entry.clockInDateString(),
               let clockInDay = entry.clockInDayString(),
               let clockInTime = entry.roundedClockInTime(minutes: roundingMinutes),
               let clockOutTime = entry.roundedClockOutTime(minutes: roundingMinutes) else {
             return nil
         }
-        return [
-            clockInDate,
-            clockInDay,
-            formatTime(clockInTime),
-            formatTime(clockOutTime),
-            formatShortTimeInterval(entry.roundedBreakTime(minutes: roundingMinutes)),
-            formatShortTimeInterval(entry.roundedTimeWorked(minutes: roundingMinutes) ?? .zero),
-            formatProjectTasks(entry.tasks ?? [])
-        ]
+        let breaks = entry.roundedCompletedBreaks(minutes: roundingMinutes)
+        return columns.map { column in
+            switch column {
+            case .date: clockInDate
+            case .day: clockInDay
+            case .startTime: formatTime(clockInTime)
+            case .endTime: formatTime(clockOutTime)
+            case .breakStart: formatTimes(breaks.map(\.start))
+            case .breakEnd: formatTimes(breaks.map(\.end))
+            case .breakTime: formatShortTimeInterval(entry.roundedBreakTime(minutes: roundingMinutes))
+            case .workingTime: formatShortTimeInterval(entry.roundedTimeWorked(minutes: roundingMinutes) ?? .zero)
+            case .remarks: formatProjectTasks(entry.tasks ?? [])
+            }
+        }
     }
 
-    private func rowHeight(for row: [String]) -> Double {
-        // Remarks is the only column that wraps.
-        let remarksWidth = PDFLayout.columnWidths[6] - PDFLayout.cellPadding * 2
-        let bounding = (row[6] as NSString).boundingRect(
-            with: CGSize(width: remarksWidth, height: .greatestFiniteMagnitude),
-            options: [.usesLineFragmentOrigin],
-            attributes: [.font: UIFont.systemFont(ofSize: 10.0)],
-            context: nil
+    private func rowHeight(for row: [String], columnWidths: [Double], fontSize: Double) -> Double {
+        measuredRowHeight(
+            for: row,
+            columnWidths: columnWidths,
+            font: UIFont.systemFont(ofSize: fontSize),
+            minimumHeight: PDFLayout.minimumRowHeight
         )
-        return max(PDFLayout.minimumRowHeight, bounding.height + PDFLayout.cellPadding * 2)
     }
 
-    private func drawRow(_ row: [String], at cursorY: Double, height: Double, stripe: Bool = true) -> Double {
+    private func measuredRowHeight(
+        for values: [String],
+        columnWidths: [Double],
+        font: UIFont,
+        minimumHeight: Double
+    ) -> Double {
+        var maxHeight = minimumHeight
+        for (index, value) in values.enumerated() where !value.isEmpty {
+            let textWidth = max(1.0, columnWidths[index] - PDFLayout.cellPadding * 2)
+            let bounding = (value as NSString).boundingRect(
+                with: CGSize(width: textWidth, height: .greatestFiniteMagnitude),
+                options: [.usesLineFragmentOrigin],
+                attributes: [.font: font],
+                context: nil
+            )
+            maxHeight = max(maxHeight, ceil(bounding.height) + PDFLayout.cellPadding * 2)
+        }
+        return maxHeight
+    }
+
+    private func drawRow(
+        _ row: [String],
+        columnWidths: [Double],
+        fontSize: Double,
+        at cursorY: Double,
+        height: Double,
+        stripe: Bool = true
+    ) -> Double {
         let rect = CGRect(
             x: PDFLayout.margin,
             y: cursorY,
-            width: PDFLayout.pageSize.width - PDFLayout.margin * 2,
+            width: PDFLayout.contentWidth,
             height: height
         )
         if stripe {
@@ -180,48 +268,72 @@ extension TimesheetExporter {
         UIBezierPath(rect: innerRect).fill()
 
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: 10.0),
+            .font: UIFont.systemFont(ofSize: fontSize),
             .foregroundColor: UIColor.black
         ]
-        drawCells(row, at: cursorY, height: height, attributes: attributes)
+        drawCells(row, columnWidths: columnWidths, at: cursorY, height: height, attributes: attributes)
         return cursorY + height
     }
 
     private func drawTotalRow(
         _ entries: [ClockEntry],
+        columns: [TimesheetColumn],
+        columnWidths: [Double],
+        fontSize: Double,
         at cursorY: Double,
         in context: UIGraphicsPDFRendererContext,
         month: Int,
         year: Int
     ) -> Double {
-        var cursorY = cursorY
-        if cursorY + PDFLayout.headerRowHeight > PDFLayout.pageSize.height - PDFLayout.margin {
-            cursorY = beginPage(context, month: month, year: year)
+        let totalColumn: Int
+        let totalDuration: TimeInterval
+        if let workingIndex = columns.firstIndex(of: .workingTime) {
+            totalColumn = workingIndex
+            totalDuration = entries.reduce(into: TimeInterval.zero) {
+                $0 += ($1.roundedTimeWorked(minutes: roundingMinutes) ?? .zero)
+            }
+        } else if let breakIndex = columns.firstIndex(of: .breakTime) {
+            totalColumn = breakIndex
+            totalDuration = entries.reduce(into: TimeInterval.zero) {
+                if $1.clockOutTime != nil {
+                    $0 += $1.roundedBreakTime(minutes: roundingMinutes)
+                }
+            }
+        } else {
+            return cursorY
         }
 
-        let totalHours = entries.reduce(into: TimeInterval.zero) {
-            $0 += ($1.roundedTimeWorked(minutes: roundingMinutes) ?? .zero)
+        let font = UIFont.systemFont(ofSize: fontSize, weight: .semibold)
+        var row = Array(repeating: "", count: columns.count)
+        row[0] = String(localized: "Header.Total")
+        row[totalColumn] = formatShortTimeInterval(totalDuration)
+        let rowHeight = measuredRowHeight(
+            for: row,
+            columnWidths: columnWidths,
+            font: font,
+            minimumHeight: PDFLayout.headerRowHeight
+        )
+
+        var cursorY = cursorY
+        if cursorY + rowHeight > PDFLayout.pageSize.height - PDFLayout.margin {
+            cursorY = beginPage(context, month: month, year: year)
         }
 
         let rect = CGRect(
             x: PDFLayout.margin,
             y: cursorY,
-            width: PDFLayout.pageSize.width - PDFLayout.margin * 2,
-            height: PDFLayout.headerRowHeight
+            width: PDFLayout.contentWidth,
+            height: rowHeight
         )
         PDFLayout.totalColor.setFill()
         UIBezierPath(rect: rect).fill()
 
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: 10.0, weight: .semibold),
+            .font: font,
             .foregroundColor: UIColor.black
         ]
-        let row = [
-            String(localized: "Header.Total"), "", "", "", "",
-            formatShortTimeInterval(totalHours), ""
-        ]
-        drawCells(row, at: cursorY, height: PDFLayout.headerRowHeight, attributes: attributes)
-        return cursorY + PDFLayout.headerRowHeight
+        drawCells(row, columnWidths: columnWidths, at: cursorY, height: rowHeight, attributes: attributes)
+        return cursorY + rowHeight
     }
 
     /// Draws the estimated pay block below the table when earnings tracking
@@ -280,13 +392,14 @@ extension TimesheetExporter {
 
     private func drawCells(
         _ values: [String],
+        columnWidths: [Double],
         at cursorY: Double,
         height: Double,
         attributes: [NSAttributedString.Key: Any]
     ) {
         var cellX = PDFLayout.margin
         for (index, value) in values.enumerated() {
-            let width = PDFLayout.columnWidths[index]
+            let width = columnWidths[index]
             let textRect = CGRect(
                 x: cellX + PDFLayout.cellPadding,
                 y: cursorY + PDFLayout.cellPadding,

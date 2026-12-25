@@ -29,6 +29,17 @@ enum TimesheetExportFormat {
 struct TimesheetExporter {
     let modelContext: ModelContext
     let settingsManager: SettingsManager
+    let options: TimesheetExportOptions
+
+    init(
+        modelContext: ModelContext,
+        settingsManager: SettingsManager,
+        options: TimesheetExportOptions? = nil
+    ) {
+        self.modelContext = modelContext
+        self.settingsManager = settingsManager
+        self.options = options ?? settingsManager.exportOptions
+    }
 
     /// Rounding interval applied to punches in exports (0 = off).
     var roundingMinutes: Int {
@@ -88,15 +99,8 @@ struct TimesheetExporter {
 
         var csvContent = ""
 
-        let headers = [
-            String(localized: "Header.Date"),
-            String(localized: "Header.Day"),
-            String(localized: "Header.StartTime"),
-            String(localized: "Header.EndTime"),
-            String(localized: "Header.BreakTime"),
-            String(localized: "Header.WorkingTime"),
-            String(localized: "Header.Remarks")
-        ]
+        let columns = options.activeColumns
+        let headers = columns.map(\.headerTitle)
         csvContent += headers.map { escapeCSV($0) }.joined(separator: ",") + "\n"
 
         let entries = fetchEntries(month: month, year: year)
@@ -105,15 +109,20 @@ struct TimesheetExporter {
                let clockInDay = entry.clockInDayString(),
                let clockInTime = entry.roundedClockInTime(minutes: roundingMinutes),
                let clockOutTime = entry.roundedClockOutTime(minutes: roundingMinutes) {
-                let row = [
-                    clockInDate,
-                    clockInDay,
-                    formatTime(clockInTime),
-                    formatTime(clockOutTime),
-                    formatTimeInterval(entry.roundedBreakTime(minutes: roundingMinutes)),
-                    formatTimeInterval(entry.roundedTimeWorked(minutes: roundingMinutes) ?? .zero),
-                    formatProjectTasks(entry.tasks ?? [])
-                ]
+                let breaks = entry.roundedCompletedBreaks(minutes: roundingMinutes)
+                let row = columns.map { column -> String in
+                    switch column {
+                    case .date: clockInDate
+                    case .day: clockInDay
+                    case .startTime: formatTime(clockInTime)
+                    case .endTime: formatTime(clockOutTime)
+                    case .breakStart: formatTimes(breaks.map(\.start))
+                    case .breakEnd: formatTimes(breaks.map(\.end))
+                    case .breakTime: formatTimeInterval(entry.roundedBreakTime(minutes: roundingMinutes))
+                    case .workingTime: formatTimeInterval(entry.roundedTimeWorked(minutes: roundingMinutes) ?? .zero)
+                    case .remarks: formatProjectTasks(entry.tasks ?? [])
+                    }
+                }
                 csvContent += row.map { escapeCSV($0) }.joined(separator: ",") + "\n"
             }
         }
@@ -208,6 +217,16 @@ struct TimesheetExporter {
         formatter.dateStyle = .none
         formatter.timeStyle = .short
         return formatter.string(from: date)
+    }
+
+    func formatTimes(_ dates: [Date]) -> String {
+        dates.map { formatTime($0) }.joined(separator: ", ")
+    }
+
+    func formatExcelTimes(_ dates: [Date]) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        return dates.map { formatter.string(from: $0) }.joined(separator: ", ")
     }
 
     func formatTimeInterval(_ interval: TimeInterval) -> String {

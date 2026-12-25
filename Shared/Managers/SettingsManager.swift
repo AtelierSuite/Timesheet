@@ -36,6 +36,11 @@ final class SettingsManager {
         static let overtimeRateMultiplier = "overtimeRateMultiplier"
         static let currencyCode = "currencyCode"
         static let timeRoundingMinutes = "timeRoundingMinutes"
+        static let exportIncludeStartEndTimes = "exportIncludeStartEndTimes"
+        static let exportIncludeWorkingHours = "exportIncludeWorkingHours"
+        static let exportIncludeBreakStartEndTimes = "exportIncludeBreakStartEndTimes"
+        static let exportIncludeBreakHours = "exportIncludeBreakHours"
+        static let exportIncludeRemarks = "exportIncludeRemarks"
     }
 
     // MARK: - Properties
@@ -218,6 +223,72 @@ final class SettingsManager {
         }
     }
 
+    // MARK: - Export Options
+
+    var exportIncludeStartEndTimes: Bool {
+        get {
+            defaults.bool(forKey: Keys.exportIncludeStartEndTimes)
+        }
+        set {
+            defaults.set(newValue, forKey: Keys.exportIncludeStartEndTimes)
+        }
+    }
+
+    var exportIncludeWorkingHours: Bool {
+        get {
+            defaults.bool(forKey: Keys.exportIncludeWorkingHours)
+        }
+        set {
+            defaults.set(newValue, forKey: Keys.exportIncludeWorkingHours)
+        }
+    }
+
+    var exportIncludeBreakStartEndTimes: Bool {
+        get {
+            defaults.bool(forKey: Keys.exportIncludeBreakStartEndTimes)
+        }
+        set {
+            defaults.set(newValue, forKey: Keys.exportIncludeBreakStartEndTimes)
+        }
+    }
+
+    var exportIncludeBreakHours: Bool {
+        get {
+            defaults.bool(forKey: Keys.exportIncludeBreakHours)
+        }
+        set {
+            defaults.set(newValue, forKey: Keys.exportIncludeBreakHours)
+        }
+    }
+
+    var exportIncludeRemarks: Bool {
+        get {
+            defaults.bool(forKey: Keys.exportIncludeRemarks)
+        }
+        set {
+            defaults.set(newValue, forKey: Keys.exportIncludeRemarks)
+        }
+    }
+
+    var exportOptions: TimesheetExportOptions {
+        get {
+            TimesheetExportOptions(
+                includeStartEndTimes: exportIncludeStartEndTimes,
+                includeWorkingHours: exportIncludeWorkingHours,
+                includeBreakStartEndTimes: exportIncludeBreakStartEndTimes,
+                includeBreakHours: exportIncludeBreakHours,
+                includeRemarks: exportIncludeRemarks
+            )
+        }
+        set {
+            exportIncludeStartEndTimes = newValue.includeStartEndTimes
+            exportIncludeWorkingHours = newValue.includeWorkingHours
+            exportIncludeBreakStartEndTimes = newValue.includeBreakStartEndTimes
+            exportIncludeBreakHours = newValue.includeBreakHours
+            exportIncludeRemarks = newValue.includeRemarks
+        }
+    }
+
     // MARK: - Geofencing Session State
 
     // These are runtime state rather than user preferences, persisted here so
@@ -281,7 +352,12 @@ final class SettingsManager {
             Keys.isOnAwayBreak: false,
             Keys.hourlyRate: 0.0,
             Keys.overtimeRateMultiplier: 1.0,
-            Keys.timeRoundingMinutes: 0
+            Keys.timeRoundingMinutes: 0,
+            Keys.exportIncludeStartEndTimes: true,
+            Keys.exportIncludeWorkingHours: true,
+            Keys.exportIncludeBreakStartEndTimes: false,
+            Keys.exportIncludeBreakHours: true,
+            Keys.exportIncludeRemarks: true
         ])
     }
 }

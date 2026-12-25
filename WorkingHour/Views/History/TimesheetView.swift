@@ -21,6 +21,7 @@ struct TimesheetView: View {
 
     @State var entryBeingEdited: ClockEntry?
     @State var shareableFile: ShareableFile?
+    @State private var isExportOptionsOpen: Bool = false
 
     @Namespace var namespace
 
@@ -92,6 +93,11 @@ struct TimesheetView: View {
                                 share(.overtimeCSV)
                             }
                         }
+                        Section {
+                            Button("Export.Options", systemImage: "slider.horizontal.3") {
+                                isExportOptionsOpen = true
+                            }
+                        }
                     } label: {
                         Image(systemName: "square.and.arrow.up")
                     }
@@ -102,6 +108,12 @@ struct TimesheetView: View {
                 .padding(.horizontal, 20.0)
                 .sheet(item: $shareableFile) { file in
                     ShareSheet(activityItems: [file.url])
+                }
+                .sheet(isPresented: $isExportOptionsOpen) {
+                    NavigationStack {
+                        ExportOptionsView(showsCloseButton: true)
+                    }
+                    .presentationDetents([.medium, .large])
                 }
             }
             .sheet(item: $entryBeingEdited) { entry in
