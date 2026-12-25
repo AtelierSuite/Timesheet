@@ -96,6 +96,18 @@ struct MoreView: View {
                         .foregroundStyle(.secondary)
                 }
 
+                Section {
+                    NavigationLink("Export.Options") {
+                        ExportOptionsView()
+                    }
+                } header: {
+                    Text("Settings.Section.Export")
+                } footer: {
+                    Text("Settings.Export.Footer")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
                 #if DEBUG
                 Section {
                     Button("Populate Sample Data") {

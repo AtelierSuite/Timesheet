@@ -10,8 +10,6 @@ import CoreLocation
 import Foundation
 import SwiftData
 
-// swiftlint:disable type_body_length file_length
-
 /// Coordinates workplace geofencing for automatic clock in/out and breaks.
 ///
 /// Region events from iOS are treated as *hints* rather than facts: every hint
@@ -639,4 +637,3 @@ extension GeofencingManager: CLLocationManagerDelegate {
         }
     }
 }
-// swiftlint:enable type_body_length file_length

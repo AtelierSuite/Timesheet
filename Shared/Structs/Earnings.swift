@@ -32,6 +32,17 @@ extension ClockEntry {
         clockOutTime?.rounded(toNearestMinutes: minutes)
     }
 
+    func roundedCompletedBreaks(minutes: Int) -> [(start: Date, end: Date)] {
+        (breakTimes ?? [])
+            .compactMap { breakTime -> (start: Date, end: Date)? in
+                guard let end = breakTime.end else { return nil }
+                let roundedStart = breakTime.start.rounded(toNearestMinutes: minutes)
+                let roundedEnd = end.rounded(toNearestMinutes: minutes)
+                return (roundedStart, max(roundedStart, roundedEnd))
+            }
+            .sorted { $0.start < $1.start }
+    }
+
     /// Total break time with each break's start and end rounded to the
     /// nearest interval.
     func roundedBreakTime(minutes: Int) -> TimeInterval {
