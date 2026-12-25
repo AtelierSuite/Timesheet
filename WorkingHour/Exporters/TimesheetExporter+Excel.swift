@@ -180,7 +180,6 @@ extension TimesheetExporter {
         worksheet.row(0, height: Self.headerRowHeight)
     }
 
-    // swiftlint:disable:next function_body_length
     func writeOvertimeRows(_ entries: [ClockEntry], to worksheet: Worksheet, in workbook: Workbook) {
         let rowHeaderFormat = workbook.addFormat()
         applyRowStyle(to: rowHeaderFormat, background: Color(hex: 0xF2F2F7))

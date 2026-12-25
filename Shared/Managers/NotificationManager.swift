@@ -9,7 +9,6 @@ import Foundation
 import SwiftData
 import UserNotifications
 
-// swiftlint:disable type_body_length file_length
 @MainActor
 final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
@@ -533,4 +532,3 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         return formatter.string(from: date)
     }
 }
-// swiftlint:enable type_body_length file_length
