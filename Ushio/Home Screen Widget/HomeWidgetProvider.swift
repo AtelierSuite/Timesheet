@@ -71,10 +71,8 @@ struct HomeWidgetProvider: TimelineProvider {
 
             let refreshDate: Date
             if entry.isActive {
-                // Refresh every 15 minutes while working
                 refreshDate = Calendar.current.date(byAdding: .minute, value: 15, to: .now) ?? .now
             } else {
-                // Refresh every hour when idle
                 refreshDate = Calendar.current.date(byAdding: .hour, value: 1, to: .now) ?? .now
             }
 
@@ -101,8 +99,8 @@ struct HomeWidgetProvider: TimelineProvider {
             sortBy: [SortDescriptor(\.clockInTime, order: .reverse)]
         )
 
-        guard let entries = try? modelContext.fetch(descriptor),
-              let entry = entries.first else {
+        guard let entry = ClockService.shared.activeEntry()
+                ?? (try? modelContext.fetch(descriptor))?.first else {
             return HomeWidgetEntry(
                 date: .now,
                 clockInTime: nil,
@@ -113,18 +111,12 @@ struct HomeWidgetProvider: TimelineProvider {
             )
         }
 
-        let totalBreakTime = (entry.breakTimes ?? []).reduce(into: 0.0) { result, breakTime in
-            if let end = breakTime.end {
-                result += end.timeIntervalSince(breakTime.start)
-            }
-        }
-
         return HomeWidgetEntry(
             date: .now,
             clockInTime: entry.clockInTime,
             clockOutTime: entry.clockOutTime,
             isOnBreak: entry.isOnBreak,
-            totalBreakTime: totalBreakTime,
+            totalBreakTime: entry.breakTime(),
             standardWorkingHours: standardWorkingHours
         )
     }
