@@ -20,24 +20,21 @@ struct TasksEditorView: View {
 
     // Tracks task description text per project ID
     @State private var projectDescriptions: [String: String] = [:]
-    // Tracks task description for the "Others" category (no project)
     @State private var othersDescription: String = ""
 
     var body: some View {
         NavigationStack {
             List {
-                if !activeProjects.isEmpty {
-                    ForEach(activeProjects) { project in
-                        Section {
-                            TextField("Tasks.Description.Placeholder",
-                                      text: binding(for: project.id),
-                                      axis: .vertical)
-                            .lineLimit(3...6)
-                        } header: {
-                            Label(project.name, systemImage: "folder.fill")
-                                .font(.headline)
-                                .foregroundStyle(.accent)
-                        }
+                ForEach(activeProjects) { project in
+                    Section {
+                        TextField("Tasks.Description.Placeholder",
+                                  text: binding(for: project.id),
+                                  axis: .vertical)
+                        .lineLimit(3...6)
+                    } header: {
+                        Label(project.name, systemImage: "folder.fill")
+                            .font(.headline)
+                            .foregroundStyle(.accent)
                     }
                 }
 
@@ -77,7 +74,7 @@ struct TasksEditorView: View {
                             dismiss()
                         }
                     } else {
-                        CloseButton {
+                        Button("Shared.Done") {
                             saveTasks()
                             dismiss()
                         }
