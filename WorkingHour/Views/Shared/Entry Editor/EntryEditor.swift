@@ -69,7 +69,7 @@ struct EntryEditor: View {
                 get: { breakTime.end ?? .now },
                 set: { newEnd in
                     withAnimation(.smooth(duration: 0.35)) {
-                        breakTime.end = newEnd
+                        breakTime.end = max(newEnd, breakTime.start)
                     }
                 }
             ), in: safeBreakTimeRange)
@@ -94,8 +94,11 @@ struct EntryEditor: View {
 
                 Section {
                     Button {
-                        newBreakStart = newClockInTime.addingTimeInterval(3600)
-                        newBreakEnd = newBreakStart.addingTimeInterval(3600)
+                        let sessionEnd = hasClockOutTime ? newClockOutTime : .now
+                        let sessionLength = max(0, sessionEnd.timeIntervalSince(newClockInTime))
+                        let breakLength = min(3600, sessionLength / 3)
+                        newBreakStart = newClockInTime.addingTimeInterval(breakLength)
+                        newBreakEnd = newBreakStart.addingTimeInterval(breakLength)
                         showingAddBreakAlert = true
                     } label: {
                         HStack {

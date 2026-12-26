@@ -53,37 +53,8 @@ final class ClockEntry: Identifiable {
         }
     }
 
-    func clockInTimeString() -> String? {
-        if let clockInTime {
-            let formatter = DateFormatter()
-            formatter.dateStyle = .none
-            formatter.timeStyle = .short
-            return formatter.string(from: clockInTime)
-        } else {
-            return nil
-        }
-    }
-
-    func clockOutDateString() -> String? {
-        if let clockOutTime {
-            let formatter = DateFormatter()
-            formatter.dateStyle = .medium
-            formatter.timeStyle = .none
-            return formatter.string(from: clockOutTime)
-        } else {
-            return nil
-        }
-    }
-
-    func clockOutTimeString() -> String? {
-        if let clockOutTime {
-            let formatter = DateFormatter()
-            formatter.dateStyle = .none
-            formatter.timeStyle = .short
-            return formatter.string(from: clockOutTime)
-        } else {
-            return nil
-        }
+    var openBreak: Break? {
+        (breakTimes ?? []).first { $0.end == nil }
     }
 
     func breakTime() -> TimeInterval {

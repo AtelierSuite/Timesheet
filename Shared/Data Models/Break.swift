@@ -28,7 +28,7 @@ final class Break: Identifiable {
 
     func time() -> TimeInterval {
         if let end {
-            return end.timeIntervalSince(start)
+            return max(.zero, end.timeIntervalSince(start))
         } else {
             return .zero
         }
