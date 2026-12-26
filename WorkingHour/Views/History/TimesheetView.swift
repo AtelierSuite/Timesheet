@@ -21,6 +21,7 @@ struct TimesheetView: View {
 
     @State var entryBeingEdited: ClockEntry?
     @State var shareableFile: ShareableFile?
+    @State private var isExportFailedAlertPresented: Bool = false
     @State private var isExportOptionsOpen: Bool = false
 
     @Namespace var namespace
@@ -116,6 +117,7 @@ struct TimesheetView: View {
                     .presentationDetents([.medium, .large])
                 }
             }
+            .alert("Export.Failed", isPresented: $isExportFailedAlertPresented) {}
             .sheet(item: $entryBeingEdited) { entry in
                 EntryEditor(entry)
                     .navigationTransition(.zoom(sourceID: entry.id, in: namespace))
@@ -127,6 +129,8 @@ struct TimesheetView: View {
         let exporter = TimesheetExporter(modelContext: context, settingsManager: .shared)
         if let url = exporter.export(format, month: selectedMonth, year: selectedYear) {
             shareableFile = ShareableFile(url: url)
+        } else {
+            isExportFailedAlertPresented = true
         }
     }
 }

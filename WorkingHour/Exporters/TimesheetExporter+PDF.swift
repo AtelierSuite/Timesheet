@@ -62,7 +62,7 @@ extension TimesheetExporter {
     }
 
     func exportTimesheetToPDF(month: Int, year: Int) -> URL? {
-        createIfNotExists(exportsFolderURL)
+        createExportsFolder()
         let filename = exportFilename(prefix: "Timesheet", extension: "pdf", month: month, year: year)
         let exportURL = exportsFolderURL.appendingPathComponent(filename)
 

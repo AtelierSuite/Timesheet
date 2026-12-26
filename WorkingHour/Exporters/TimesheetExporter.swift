@@ -93,7 +93,7 @@ struct TimesheetExporter {
     // MARK: - CSV
 
     func exportTimesheetToCSV(month: Int, year: Int) -> URL? {
-        createIfNotExists(exportsFolderURL)
+        createExportsFolder()
         let filename = exportFilename(prefix: "Timesheet", extension: "csv", month: month, year: year)
         let exportURL = exportsFolderURL.appendingPathComponent(filename)
 
@@ -137,7 +137,7 @@ struct TimesheetExporter {
     }
 
     func exportOvertimeToCSV(month: Int, year: Int) -> URL? {
-        createIfNotExists(exportsFolderURL)
+        createExportsFolder()
         let filename = exportFilename(prefix: "OvertimeReport", extension: "csv", month: month, year: year)
         let exportURL = exportsFolderURL.appendingPathComponent(filename)
 
@@ -191,16 +191,8 @@ struct TimesheetExporter {
         return "\(yearMonth)-\(prefix).\(ext)"
     }
 
-    func createIfNotExists(_ url: URL?) {
-        if let url, !directoryExistsAtPath(url) {
-            try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: false)
-        }
-    }
-
-    func directoryExistsAtPath(_ url: URL) -> Bool {
-        var isDirectory: ObjCBool = true
-        let exists = FileManager.default.fileExists(atPath: url.path(percentEncoded: false), isDirectory: &isDirectory)
-        return exists && isDirectory.boolValue
+    func createExportsFolder() {
+        try? FileManager.default.createDirectory(at: exportsFolderURL, withIntermediateDirectories: true)
     }
 
     func escapeCSV(_ string: String) -> String {

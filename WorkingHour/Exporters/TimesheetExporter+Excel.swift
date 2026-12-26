@@ -35,19 +35,36 @@ extension TimesheetExporter {
     // MARK: Timesheet
 
     func exportTimesheetToExcel(month: Int, year: Int) -> URL? {
-        createIfNotExists(exportsFolderURL)
-        let filename = exportFilename(prefix: "Timesheet", extension: "xlsx", month: month, year: year)
+        writeWorkbook(prefix: "Timesheet", month: month, year: year) { workbook in
+            let worksheet = workbook.addWorksheet(name: "Timesheet")
+            worksheet.gridline(screen: false)
+            let columns = options.activeColumns
+            writeTimesheetHeaders(columns, to: worksheet, in: workbook)
+            let entries = fetchEntries(month: month, year: year)
+            let lastRowWritten = writeTimesheetRows(entries, columns: columns, to: worksheet, in: workbook)
+            writeTimesheetFooter(entries, columns: columns, at: lastRowWritten, to: worksheet, in: workbook)
+        }
+    }
+
+    private func writeWorkbook(prefix: String, month: Int, year: Int, build: (Workbook) -> Void) -> URL? {
+        createExportsFolder()
+        let filename = exportFilename(prefix: prefix, extension: "xlsx", month: month, year: year)
         let exportURL = exportsFolderURL.appendingPathComponent(filename)
-        let workbook = Workbook(name: exportURL.path(percentEncoded: false))
-        let worksheet = workbook.addWorksheet(name: "Timesheet")
-        worksheet.gridline(screen: false)
-        let columns = options.activeColumns
-        writeTimesheetHeaders(columns, to: worksheet, in: workbook)
-        let entries = fetchEntries(month: month, year: year)
-        let lastRowWritten = writeTimesheetRows(entries, columns: columns, to: worksheet, in: workbook)
-        writeTimesheetFooter(entries, columns: columns, at: lastRowWritten, to: worksheet, in: workbook)
+
+        // Workbook.close() traps if it can't write, so only the copy may touch the exports folder.
+        let temporaryURL = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).xlsx")
+        defer { try? FileManager.default.removeItem(at: temporaryURL) }
+        let workbook = Workbook(name: temporaryURL.path(percentEncoded: false))
+        build(workbook)
         workbook.close()
-        return exportURL
+
+        do {
+            try Data(contentsOf: temporaryURL).write(to: exportURL, options: .atomic)
+            return exportURL
+        } catch {
+            print("Error exporting Excel: \(error)")
+            return nil
+        }
     }
 
     func writeTimesheetHeaders(_ columns: [TimesheetColumn], to worksheet: Worksheet, in workbook: Workbook) {
@@ -224,17 +241,13 @@ extension TimesheetExporter {
     // MARK: Overtime
 
     func exportOvertimeToExcel(month: Int, year: Int) -> URL? {
-        createIfNotExists(exportsFolderURL)
-        let filename = exportFilename(prefix: "OvertimeReport", extension: "xlsx", month: month, year: year)
-        let exportURL = exportsFolderURL.appendingPathComponent(filename)
-        let workbook = Workbook(name: exportURL.path(percentEncoded: false))
-        let worksheet = workbook.addWorksheet(name: "Overtime Report")
-        worksheet.gridline(screen: false)
-        writeOvertimeHeaders(to: worksheet, in: workbook)
-        let entries = fetchEntries(month: month, year: year)
-        writeOvertimeRows(entries, to: worksheet, in: workbook)
-        workbook.close()
-        return exportURL
+        writeWorkbook(prefix: "OvertimeReport", month: month, year: year) { workbook in
+            let worksheet = workbook.addWorksheet(name: "Overtime Report")
+            worksheet.gridline(screen: false)
+            writeOvertimeHeaders(to: worksheet, in: workbook)
+            let entries = fetchEntries(month: month, year: year)
+            writeOvertimeRows(entries, to: worksheet, in: workbook)
+        }
     }
 
     func writeOvertimeHeaders(to worksheet: Worksheet, in workbook: Workbook) {
