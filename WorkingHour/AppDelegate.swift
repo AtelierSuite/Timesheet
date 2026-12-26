@@ -20,10 +20,6 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        if launchOptions?[.location] != nil {
-            log("AppDelegate: Launched in the background for a location event", prefix: "MIKA")
-        }
-
         // Arm the notification delegate so confirmation actions are handled
         // even when the app is launched in the background.
         _ = NotificationManager.shared
