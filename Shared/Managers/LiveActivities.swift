@@ -33,7 +33,7 @@ class LiveActivities {
     }
 
     public static func ensureActivity(with data: WorkSessionData) async {
-        guard data.clockOutTime == nil else {
+        guard data.state.clockOutTime == nil else {
             log("LiveActivityManager: Entry is already clocked out, not starting activity")
             return
         }
@@ -47,16 +47,11 @@ class LiveActivities {
         await startActivity(with: data)
     }
 
-    /// Ends every currently tracked live activity.
-    public static func endAllActivities(immediately: Bool = true) async {
-        await endActivities(excluding: nil, immediately: immediately)
-    }
-
     /// Ends tracked activities whose entryId differs from `keepEntryId`.
-    private static func endActivities(excluding keepEntryId: String?, immediately: Bool = true) async {
+    private static func endActivities(excluding keepEntryId: String?) async {
         let activities = Activity<UshioAttributes>.activities
         for activity in activities where activity.attributes.entryId != keepEntryId {
-            await activity.end(nil, dismissalPolicy: immediately ? .immediate : .default)
+            await activity.end(nil, dismissalPolicy: .immediate)
         }
     }
 
@@ -69,14 +64,10 @@ class LiveActivities {
         if !hasRefreshedOnLaunch {
             hasRefreshedOnLaunch = true
             log("LiveActivityManager: Refreshing live activities on launch")
-            let keepEntryId = data?.clockOutTime == nil ? data?.entryId : nil
-            await endActivities(excluding: keepEntryId, immediately: true)
-            if let data, data.clockOutTime == nil {
-                if hasActivity(for: data.entryId) {
-                    await updateActivity(with: data)
-                } else {
-                    await startActivity(with: data)
-                }
+            let keepEntryId = data?.state.clockOutTime == nil ? data?.entryId : nil
+            await endActivities(excluding: keepEntryId)
+            if let data, data.state.clockOutTime == nil {
+                await startOrUpdateActivity(with: data)
             }
         } else if let data {
             await ensureActivity(with: data)
@@ -90,16 +81,7 @@ class LiveActivities {
         }
 
         let attributes = UshioAttributes(entryId: data.entryId)
-        let contentState = UshioAttributes.ContentState(
-            clockInTime: data.clockInTime,
-            clockOutTime: data.clockOutTime,
-            isOnBreak: data.isOnBreak,
-            breakStartTime: data.breakStartTime,
-            totalBreakTime: data.totalBreakTime,
-            standardWorkingHours: data.standardWorkingHours,
-            defaultBreakDuration: data.defaultBreakDuration
-        )
-        let content = ActivityContent(state: contentState, staleDate: nextStaleDate())
+        let content = ActivityContent(state: data.state, staleDate: nextStaleDate())
 
         // A background start (e.g. from a geofence clock-in) is only allowed
         // while the app is receiving location updates; retry once in case the
@@ -137,16 +119,7 @@ class LiveActivities {
     }
 
     public static func updateActivity(with data: WorkSessionData) async {
-        let contentState = UshioAttributes.ContentState(
-            clockInTime: data.clockInTime,
-            clockOutTime: data.clockOutTime,
-            isOnBreak: data.isOnBreak,
-            breakStartTime: data.breakStartTime,
-            totalBreakTime: data.totalBreakTime,
-            standardWorkingHours: data.standardWorkingHours,
-            defaultBreakDuration: data.defaultBreakDuration
-        )
-        let content = ActivityContent(state: contentState, staleDate: nextStaleDate())
+        let content = ActivityContent(state: data.state, staleDate: nextStaleDate())
 
         let activities = Activity<UshioAttributes>.activities
         log("LiveActivityManager: Looking for activity with entryId: \(data.entryId) in \(activities.count) activities")
@@ -159,17 +132,8 @@ class LiveActivities {
     }
 
     public static func endActivity(with data: WorkSessionData, immediately: Bool = false) async {
-        let contentState = UshioAttributes.ContentState(
-            clockInTime: data.clockInTime,
-            clockOutTime: data.clockOutTime,
-            isOnBreak: false,
-            breakStartTime: nil,
-            totalBreakTime: data.totalBreakTime,
-            standardWorkingHours: data.standardWorkingHours,
-            defaultBreakDuration: data.defaultBreakDuration
-        )
         let dismissDate = Date(timeIntervalSinceNow: 1800)
-        let content = ActivityContent(state: contentState, staleDate: immediately ? nil : dismissDate)
+        let content = ActivityContent(state: data.state, staleDate: immediately ? nil : dismissDate)
 
         let activities = Activity<UshioAttributes>.activities
         if let activity = activities.first(where: { $0.attributes.entryId == data.entryId }) {

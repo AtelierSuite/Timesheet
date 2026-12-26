@@ -9,21 +9,11 @@ import SwiftUI
 import WidgetKit
 
 struct UshioLiveActivity: Widget {
-    /// Whether the current break has exceeded the configured break duration.
-    private func isExceedingBreak(_ state: UshioAttributes.ContentState) -> Bool {
-        guard state.isOnBreak,
-              state.defaultBreakDuration > 0,
-              let breakStartTime = state.breakStartTime else {
-            return false
-        }
-        return Date.now >= breakStartTime.addingTimeInterval(state.defaultBreakDuration)
-    }
-
     /// Tint reflecting the session state: blue while working, orange on
     /// break, and red once the break exceeds its configured duration.
     private func sessionTint(_ state: UshioAttributes.ContentState) -> Color {
         guard state.isOnBreak else { return .blue }
-        return isExceedingBreak(state) ? .red : .orange
+        return state.isExceedingBreak ? .red : .orange
     }
 
     var body: some WidgetConfiguration {
@@ -48,7 +38,7 @@ struct UshioLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.trailing) {
                     VStack(alignment: .trailing, spacing: 2) {
                         if context.state.isOnBreak {
-                            let exceeding = isExceedingBreak(context.state)
+                            let exceeding = context.state.isExceedingBreak
                             Text(exceeding ? "Shared.BreakOvertime" : "Shared.Break")
                                 .font(.caption2)
                                 .foregroundStyle(exceeding ? .red : .orange)
@@ -157,10 +147,8 @@ struct UshioLiveActivity: Widget {
                 } else {
                     let adjustedStart = context.state.clockInTime
                         .addingTimeInterval(context.state.totalBreakTime)
-                    let endDate = adjustedStart
-                        .addingTimeInterval(context.state.standardWorkingHours)
                     ProgressView(
-                        timerInterval: adjustedStart...endDate,
+                        timerInterval: adjustedStart...context.state.endWorkDate,
                         countsDown: false
                     ) {
                         EmptyView()

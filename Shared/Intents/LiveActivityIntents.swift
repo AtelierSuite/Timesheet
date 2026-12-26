@@ -5,19 +5,11 @@
 //  Created by Assistant on 2026/02/07.
 //
 
-import ActivityKit
 import AppIntents
 import Foundation
-import SwiftData
-import WidgetKit
 
 // NOTE: Intent target membership must include main app,
 //       or LiveActivityIntent will fizzle out and refuse to find activities!
-
-struct BreakData: Codable, Hashable {
-    let start: Date
-    let end: Date?
-}
 
 struct StartBreakIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "TimeClock.Break.Start"
@@ -27,9 +19,7 @@ struct StartBreakIntent: LiveActivityIntent {
     @Parameter(title: "EntryEditor.EntryID")
     var entryId: String
 
-    init() {
-        // Not implemented
-    }
+    init() {}
 
     init(entryId: String) {
         self.entryId = entryId
@@ -56,9 +46,7 @@ struct EndBreakIntent: LiveActivityIntent {
     @Parameter(title: "EntryEditor.EntryID")
     var entryId: String
 
-    init() {
-        // Not implemented
-    }
+    init() {}
 
     init(entryId: String) {
         self.entryId = entryId
@@ -85,9 +73,7 @@ struct ClockOutIntent: LiveActivityIntent {
     @Parameter(title: "EntryEditor.EntryID")
     var entryId: String
 
-    init() {
-        // Not implemented
-    }
+    init() {}
 
     init(entryId: String) {
         self.entryId = entryId

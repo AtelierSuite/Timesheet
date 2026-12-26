@@ -25,14 +25,6 @@ final class ClockEntry: Identifiable {
         self.clockInTime = clockInTime
     }
 
-    func clockIn() {
-        clockInTime = .now
-    }
-
-    func clockOut() {
-        clockOutTime = .now
-    }
-
     func clockInDateString() -> String? {
         if let clockInTime {
             let formatter = DateFormatter()
@@ -85,24 +77,17 @@ final class ClockEntry: Identifiable {
             return nil
         }
 
-        let totalBreakTime = (self.breakTimes ?? []).reduce(into: 0.0) { partialResult, breakTime in
-            if let end = breakTime.end {
-                partialResult += end.timeIntervalSince(breakTime.start)
-            }
-        }
-
-        let standardWorkingHours = SettingsManager.shared.standardWorkingHours
-        let defaultBreakDuration = SettingsManager.shared.defaultBreakDuration
-
         return WorkSessionData(
             entryId: self.id,
-            clockInTime: clockInTime,
-            clockOutTime: self.clockOutTime,
-            isOnBreak: self.isOnBreak,
-            breakStartTime: self.isOnBreak ? (self.breakTimes ?? []).first(where: { $0.end == nil })?.start : nil,
-            totalBreakTime: totalBreakTime,
-            standardWorkingHours: standardWorkingHours,
-            defaultBreakDuration: defaultBreakDuration
+            state: UshioAttributes.ContentState(
+                clockInTime: clockInTime,
+                clockOutTime: self.clockOutTime,
+                isOnBreak: self.isOnBreak,
+                breakStartTime: self.isOnBreak ? openBreak?.start : nil,
+                totalBreakTime: breakTime(),
+                standardWorkingHours: SettingsManager.shared.standardWorkingHours,
+                defaultBreakDuration: SettingsManager.shared.defaultBreakDuration
+            )
         )
     }
 }
