@@ -106,13 +106,17 @@ enum EarningsCalculator {
         roundingMinutes: Int
     ) -> EarningsSummary {
         var summary = EarningsSummary()
+        var days: Set<Date> = []
         for entry in entries {
             guard let timeWorked = entry.roundedTimeWorked(minutes: roundingMinutes) else { continue }
             let overtime = max(0, timeWorked - standardWorkingHours)
             summary.regularTime += timeWorked - overtime
             summary.overtime += overtime
-            summary.daysWorked += 1
+            if let clockInTime = entry.clockInTime {
+                days.insert(Calendar.current.startOfDay(for: clockInTime))
+            }
         }
+        summary.daysWorked = days.count
         summary.regularPay = summary.regularTime / 3600 * hourlyRate
         summary.overtimePay = summary.overtime / 3600 * hourlyRate * overtimeMultiplier
         return summary
