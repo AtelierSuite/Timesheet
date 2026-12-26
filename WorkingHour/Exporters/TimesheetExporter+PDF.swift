@@ -216,7 +216,7 @@ extension TimesheetExporter {
             case .breakEnd: formatTimes(breaks.map(\.end))
             case .breakTime: formatShortTimeInterval(entry.roundedBreakTime(minutes: roundingMinutes))
             case .workingTime: formatShortTimeInterval(entry.roundedTimeWorked(minutes: roundingMinutes) ?? .zero)
-            case .remarks: formatProjectTasks(entry.tasks ?? [])
+            case .remarks: Self.formatProjectTasks(entry.tasks ?? [])
             }
         }
     }
@@ -255,8 +255,7 @@ extension TimesheetExporter {
         columnWidths: [Double],
         fontSize: Double,
         at cursorY: Double,
-        height: Double,
-        stripe: Bool = true
+        height: Double
     ) -> Double {
         let rect = CGRect(
             x: PDFLayout.margin,
@@ -264,11 +263,7 @@ extension TimesheetExporter {
             width: PDFLayout.contentWidth,
             height: height
         )
-        if stripe {
-            PDFLayout.stripeColor.setFill()
-        } else {
-            PDFLayout.totalColor.setFill()
-        }
+        PDFLayout.stripeColor.setFill()
         UIBezierPath(rect: rect).fill()
 
         UIColor.white.setFill()
@@ -344,8 +339,7 @@ extension TimesheetExporter {
         return cursorY + rowHeight
     }
 
-    /// Draws the estimated pay block below the table when earnings tracking
-    /// is set up.
+    /// Draws the estimated pay block below the table.
     private func drawEarningsSummary(_ entries: [ClockEntry], at cursorY: Double) {
         let summary = EarningsCalculator.summarize(
             entries,

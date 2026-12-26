@@ -10,7 +10,6 @@ import SwiftData
 import SwiftUI
 import xlsxwriter
 
-let isCloudSyncEnabled = FileManager.default.url(forUbiquityContainerIdentifier: nil) != nil
 let documentsURL = FileManager.default.url(forUbiquityContainerIdentifier: nil)?.appendingPathComponent("Documents") ??
 FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
 let exportsFolderURL = documentsURL.appendingPathComponent("Exports")
@@ -120,7 +119,7 @@ struct TimesheetExporter {
                     case .breakEnd: formatTimes(breaks.map(\.end))
                     case .breakTime: formatTimeInterval(entry.roundedBreakTime(minutes: roundingMinutes))
                     case .workingTime: formatTimeInterval(entry.roundedTimeWorked(minutes: roundingMinutes) ?? .zero)
-                    case .remarks: formatProjectTasks(entry.tasks ?? [])
+                    case .remarks: Self.formatProjectTasks(entry.tasks ?? [])
                     }
                 }
                 csvContent += row.map { escapeCSV($0) }.joined(separator: ",") + "\n"
@@ -218,7 +217,7 @@ struct TimesheetExporter {
         interval.hoursAndMinutes(.full)
     }
 
-    func formatProjectTasks(_ tasks: [ProjectTask]) -> String {
+    static func formatProjectTasks(_ tasks: [ProjectTask]) -> String {
         guard !tasks.isEmpty else { return "" }
 
         return tasks.map { task in

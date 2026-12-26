@@ -7,10 +7,8 @@
 
 import Komponents
 import SwiftUI
-import SwiftData
 
 struct MoreView: View {
-    @Environment(\.modelContext) var modelContext
     @State var settingsManager = SettingsManager.shared
     @State var dataManager = DataManager.shared
 

@@ -41,10 +41,7 @@ struct WorkSessionEntity: IndexedEntity {
         clockOut = entry.clockOutTime
         breakMinutes = Int((WorkSessionStore.breakTaken(entry) / 60).rounded())
         hoursWorked = WorkSessionStore.hours(WorkSessionStore.worked(entry))
-        tasks = (entry.tasks ?? []).map { task in
-            let projectName = task.project?.name ?? String(localized: "Tasks.Others")
-            return "\(projectName): \(task.taskDescription)"
-        }.joined(separator: "; ")
+        tasks = TimesheetExporter.formatProjectTasks(entry.tasks ?? [])
     }
 
     var displayRepresentation: DisplayRepresentation {
@@ -135,12 +132,10 @@ enum WorkSessionStore {
     /// Worked time with the user's rounding applied; an open session counts up to now.
     static func worked(_ entry: ClockEntry) -> TimeInterval {
         if let worked = entry.roundedTimeWorked(minutes: SettingsManager.shared.timeRoundingMinutes) {
-            return max(worked, 0)
+            return worked
         }
         guard let clockInTime = entry.clockInTime else { return 0 }
-        let openBreak = (entry.breakTimes ?? []).first { $0.end == nil }
-            .map { Date.now.timeIntervalSince($0.start) } ?? 0
-        return max(Date.now.timeIntervalSince(clockInTime) - entry.breakTime() - openBreak, 0)
+        return max(Date.now.timeIntervalSince(clockInTime) - breakTaken(entry), 0)
     }
 
     /// Break time on the same basis as `worked`, so the two add up to the session's length.
@@ -148,8 +143,7 @@ enum WorkSessionStore {
         if entry.clockOutTime != nil {
             return entry.roundedBreakTime(minutes: SettingsManager.shared.timeRoundingMinutes)
         }
-        let openBreak = (entry.breakTimes ?? []).first { $0.end == nil }
-            .map { Date.now.timeIntervalSince($0.start) } ?? 0
+        let openBreak = entry.openBreak.map { Date.now.timeIntervalSince($0.start) } ?? 0
         return entry.breakTime() + openBreak
     }
 

@@ -11,24 +11,17 @@ import SwiftUI
 
 struct TimesheetView: View {
 
-    @State private var modelContext: ModelContext?
     @Environment(\.modelContext) private var context
-
-    @State var isMoreViewOpen: Bool = false
 
     @State var selectedMonth: Int
     @State var selectedYear: Int
 
     @State var entryBeingEdited: ClockEntry?
     @State var shareableFile: ShareableFile?
-    @State private var isExportFailedAlertPresented: Bool = false
     @State private var isExportOptionsOpen: Bool = false
+    @State private var isExportFailedAlertPresented: Bool = false
 
     @Namespace var namespace
-
-    var selectedDate: [Int] {
-        [selectedMonth, selectedYear]
-    }
 
     var selectableMonths: [String] {
         return Calendar.current.monthSymbols

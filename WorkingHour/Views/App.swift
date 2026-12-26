@@ -23,8 +23,7 @@ struct WorkingHourApp: App {
         WindowGroup {
             MainTabView()
                 .onAppear {
-                    let context = SharedModelContainer.shared.container.mainContext
-                    checkAndRestoreLiveActivity(context: context)
+                    checkAndRestoreLiveActivity()
                     refreshClockInRemindersIfNeeded()
                     Task {
                         await NotificationManager.shared.refreshBreakReminders()
@@ -38,27 +37,15 @@ struct WorkingHourApp: App {
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
-                let context = SharedModelContainer.shared.container.mainContext
-                checkAndRestoreLiveActivity(context: context)
+                checkAndRestoreLiveActivity()
                 // Self-heal session upkeep after manual timesheet edits.
                 GeofencingManager.shared.syncSessionUpkeep()
             }
         }
     }
 
-    private func checkAndRestoreLiveActivity(context: ModelContext) {
-        let descriptor = FetchDescriptor<ClockEntry>(
-            predicate: #Predicate { $0.clockOutTime == nil },
-            sortBy: [SortDescriptor(\.clockInTime, order: .reverse)]
-        )
-
-        let activeEntry = try? context.fetch(descriptor).first
-        let sessionData = activeEntry?.toWorkSessionData()
-
-        // On first launch this closes every existing live activity and
-        // starts a fresh one (resetting the 8-hour stale date). On
-        // subsequent foreground transitions within the same process it
-        // just ensures an activity exists.
+    private func checkAndRestoreLiveActivity() {
+        let sessionData = ClockService.shared.activeEntry()?.toWorkSessionData()
         Task {
             await LiveActivities.refreshOnLaunch(with: sessionData)
         }

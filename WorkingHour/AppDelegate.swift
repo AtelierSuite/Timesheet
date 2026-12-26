@@ -24,9 +24,6 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             log("AppDelegate: Launched in the background for a location event", prefix: "MIKA")
         }
 
-        DataManager.shared.modelContext = SharedModelContainer.shared.container.mainContext
-        DataManager.shared.loadAll()
-
         // Arm the notification delegate so confirmation actions are handled
         // even when the app is launched in the background.
         _ = NotificationManager.shared

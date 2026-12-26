@@ -69,12 +69,7 @@ extension TimesheetExporter {
 
     func writeTimesheetHeaders(_ columns: [TimesheetColumn], to worksheet: Worksheet, in workbook: Workbook) {
         let headerFormat = workbook.addFormat()
-        headerFormat.background(color: Color(hex: 0x004561))
-        headerFormat.font(color: .white)
-        headerFormat.font(name: "Arial")
-        headerFormat.bold()
-        headerFormat.border(style: .thin)
-        headerFormat.align(vertical: .center)
+        applyHeaderStyle(to: headerFormat, background: Color(hex: 0x004561), foreground: .white)
 
         for (col, column) in columns.enumerated() {
             worksheet.write(.string(column.headerTitle), [0, col], format: headerFormat)
@@ -149,7 +144,7 @@ extension TimesheetExporter {
                             format: durationFormat
                         )
                     case .remarks:
-                        worksheet.write(.string(formatProjectTasks(entry.tasks ?? [])), [currentRow, col], format: rowFormat)
+                        worksheet.write(.string(Self.formatProjectTasks(entry.tasks ?? [])), [currentRow, col], format: rowFormat)
                     }
                 }
                 worksheet.row(UInt32(currentRow), height: Self.dataRowHeight)
@@ -185,20 +180,10 @@ extension TimesheetExporter {
         }
 
         let footerFormat = workbook.addFormat()
-        footerFormat.background(color: Color(hex: 0xE6EDF0))
-        footerFormat.font(color: .black)
-        footerFormat.font(name: "Arial")
-        footerFormat.bold()
-        footerFormat.border(style: .thin)
-        footerFormat.align(vertical: .center)
+        applyHeaderStyle(to: footerFormat, background: Color(hex: 0xE6EDF0), foreground: .black)
 
         let footerDurationFormat = workbook.addFormat()
-        footerDurationFormat.background(color: Color(hex: 0xE6EDF0))
-        footerDurationFormat.font(color: .black)
-        footerDurationFormat.font(name: "Arial")
-        footerDurationFormat.bold()
-        footerDurationFormat.border(style: .thin)
-        footerDurationFormat.align(vertical: .center)
+        applyHeaderStyle(to: footerDurationFormat, background: Color(hex: 0xE6EDF0), foreground: .black)
         footerDurationFormat.set(num_format: "[h]:mm")
 
         worksheet.merge(
@@ -252,12 +237,7 @@ extension TimesheetExporter {
 
     func writeOvertimeHeaders(to worksheet: Worksheet, in workbook: Workbook) {
         let headerFormat = workbook.addFormat()
-        headerFormat.background(color: Color(hex: 0x8B0000))
-        headerFormat.font(color: .white)
-        headerFormat.font(name: "Arial")
-        headerFormat.bold()
-        headerFormat.border(style: .thin)
-        headerFormat.align(vertical: .center)
+        applyHeaderStyle(to: headerFormat, background: Color(hex: 0x8B0000), foreground: .white)
 
         worksheet.write(.string(String(localized: "Header.Date")), [0, 0], format: headerFormat)
         worksheet.write(.string(String(localized: "Header.Day")), [0, 1], format: headerFormat)
@@ -311,20 +291,10 @@ extension TimesheetExporter {
         }
 
         let totalFormat = workbook.addFormat()
-        totalFormat.background(color: Color(hex: 0xE27373))
-        totalFormat.font(color: .white)
-        totalFormat.font(name: "Arial")
-        totalFormat.bold()
-        totalFormat.border(style: .thin)
-        totalFormat.align(vertical: .center)
+        applyHeaderStyle(to: totalFormat, background: Color(hex: 0xE27373), foreground: .white)
 
         let totalDurationFormat = workbook.addFormat()
-        totalDurationFormat.background(color: Color(hex: 0xE27373))
-        totalDurationFormat.font(color: .white)
-        totalDurationFormat.font(name: "Arial")
-        totalDurationFormat.bold()
-        totalDurationFormat.border(style: .thin)
-        totalDurationFormat.align(vertical: .center)
+        applyHeaderStyle(to: totalDurationFormat, background: Color(hex: 0xE27373), foreground: .white)
         totalDurationFormat.set(num_format: "[h]:mm")
 
         worksheet.merge(
@@ -346,5 +316,15 @@ extension TimesheetExporter {
         format.font(name: "Arial")
         format.border(style: .thin)
         format.align(vertical: .center)
+    }
+
+    private func applyHeaderStyle(
+        to format: Format,
+        background: xlsxwriter.Color,
+        foreground: xlsxwriter.Color
+    ) {
+        applyRowStyle(to: format, background: background)
+        format.font(color: foreground)
+        format.bold()
     }
 }

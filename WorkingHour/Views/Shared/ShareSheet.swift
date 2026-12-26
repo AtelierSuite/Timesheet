@@ -14,8 +14,6 @@ struct ShareableFile: Identifiable {
     let url: URL
 }
 
-/// Presents the system share sheet (`UIActivityViewController`) so the user can send the
-/// exported file wherever they like — Files, AirDrop, Mail, etc.
 struct ShareSheet: UIViewControllerRepresentable {
     let activityItems: [Any]
 

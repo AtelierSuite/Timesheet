@@ -6,7 +6,6 @@
 //
 
 import AppIntents
-import SwiftData
 
 struct StartWorkSessionIntent: AppIntent {
     static var title: LocalizedStringResource = "TimeClock.Work.ClockIn"
