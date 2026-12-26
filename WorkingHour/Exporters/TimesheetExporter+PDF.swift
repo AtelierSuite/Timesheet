@@ -344,6 +344,7 @@ extension TimesheetExporter {
         let summary = EarningsCalculator.summarize(
             entries,
             standardWorkingHours: settingsManager.standardWorkingHours,
+            overtimeBasis: settingsManager.overtimeBasis,
             hourlyRate: settingsManager.hourlyRate,
             overtimeMultiplier: settingsManager.overtimeRateMultiplier,
             roundingMinutes: roundingMinutes

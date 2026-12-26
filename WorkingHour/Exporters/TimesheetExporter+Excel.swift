@@ -264,25 +264,19 @@ extension TimesheetExporter {
         overtimeFormat.font(color: Color(hex: 0x8B0000))
         overtimeFormat.set(num_format: "[h]:mm")
 
-        let standardHours = settingsManager.standardWorkingHours
-
         var currentRow: Int = 1
         var totalOvertime: TimeInterval = 0
 
-        for entry in entries {
-            if let clockInDate = entry.clockInDateString(),
-               let clockInDay = entry.clockInDayString(),
-               let timeWorked = entry.roundedTimeWorked(minutes: roundingMinutes) {
-                let overtime = entry.roundedOvertime(
-                    standardWorkingTime: standardHours,
-                    minutes: roundingMinutes
-                ) ?? 0
+        for session in workedSessions(entries) {
+            if let clockInDate = session.entry.clockInDateString(),
+               let clockInDay = session.entry.clockInDayString() {
+                let overtime = session.overtime
                 totalOvertime += overtime
 
                 worksheet.write(.string(clockInDate), [currentRow, 0], format: rowHeaderFormat)
                 worksheet.write(.string(clockInDay), [currentRow, 1], format: rowHeaderFormat)
-                worksheet.write(.number(excelDuration(timeWorked)), [currentRow, 2], format: durationFormat)
-                worksheet.write(.number(excelDuration(standardHours)), [currentRow, 3], format: durationFormat)
+                worksheet.write(.number(excelDuration(session.timeWorked)), [currentRow, 2], format: durationFormat)
+                worksheet.write(.number(excelDuration(session.hoursBeforeOvertime)), [currentRow, 3], format: durationFormat)
                 worksheet.write(.number(excelDuration(overtime)),
                                 [currentRow, 4], format: overtime > 0 ? overtimeFormat : durationFormat)
                 worksheet.row(UInt32(currentRow), height: Self.dataRowHeight)

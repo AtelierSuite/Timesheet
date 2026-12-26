@@ -14,6 +14,7 @@ struct EarningsChart: View {
     let entries: [ClockEntry]
     let period: EarningsPeriod
     let standardWorkingHours: TimeInterval
+    let overtimeBasis: OvertimeBasis
     let roundingMinutes: Int
 
     private struct ChartPoint: Identifiable {
@@ -27,19 +28,23 @@ struct EarningsChart: View {
     private var points: [ChartPoint] {
         let calendar = Calendar.current
         var buckets: [Date: ChartPoint] = [:]
-        for entry in entries {
-            guard let clockInTime = entry.clockInTime,
-                  let timeWorked = entry.roundedTimeWorked(minutes: roundingMinutes) else { continue }
+        let sessions = EarningsCalculator.sessions(
+            entries,
+            standardWorkingHours: standardWorkingHours,
+            overtimeBasis: overtimeBasis,
+            roundingMinutes: roundingMinutes
+        )
+        for session in sessions {
+            guard let clockInTime = session.entry.clockInTime else { continue }
             let bucketDate: Date = if period.chartUnit == .month {
                 calendar.dateInterval(of: .month, for: clockInTime)?.start
                     ?? calendar.startOfDay(for: clockInTime)
             } else {
                 calendar.startOfDay(for: clockInTime)
             }
-            let overtime = max(0, timeWorked - standardWorkingHours)
             var point = buckets[bucketDate] ?? ChartPoint(date: bucketDate)
-            point.regularHours += (timeWorked - overtime) / 3600
-            point.overtimeHours += overtime / 3600
+            point.regularHours += session.regularTime / 3600
+            point.overtimeHours += session.overtime / 3600
             buckets[bucketDate] = point
         }
         return buckets.values.sorted { $0.date < $1.date }

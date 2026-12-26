@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftData
 
 // MARK: - Time Rounding
 
@@ -64,14 +65,54 @@ extension ClockEntry {
         return max(0, clockOut.timeIntervalSince(clockIn) - roundedBreakTime(minutes: minutes))
     }
 
-    /// Overtime beyond the standard working time, using rounded punches.
-    func roundedOvertime(standardWorkingTime: TimeInterval, minutes: Int) -> TimeInterval? {
-        guard let timeWorked = roundedTimeWorked(minutes: minutes) else { return nil }
-        return max(0, timeWorked - standardWorkingTime)
+    /// Hours this session can run before overtime starts. When overtime is counted
+    /// per day, sessions that started earlier the same day have already used some up.
+    @MainActor
+    func hoursBeforeOvertime(settings: SettingsManager? = nil) -> TimeInterval {
+        let settings = settings ?? .shared
+        let standardWorkingHours = settings.standardWorkingHours
+        guard settings.overtimeBasis == .day, let clockInTime, let modelContext else {
+            return standardWorkingHours
+        }
+        let startOfDay = Calendar.current.startOfDay(for: clockInTime)
+        let descriptor = FetchDescriptor<ClockEntry>(
+            predicate: #Predicate<ClockEntry> { entry in
+                if let otherClockInTime = entry.clockInTime {
+                    otherClockInTime >= startOfDay && otherClockInTime < clockInTime
+                } else {
+                    false
+                }
+            }
+        )
+        let earlierEntries = (try? modelContext.fetch(descriptor)) ?? []
+        let earlierTimeWorked = earlierEntries.reduce(into: TimeInterval.zero) {
+            $0 += $1.roundedTimeWorked(minutes: settings.timeRoundingMinutes) ?? .zero
+        }
+        return max(0, standardWorkingHours - earlierTimeWorked)
     }
 }
 
 // MARK: - Earnings
+
+enum OvertimeBasis: String {
+    case session
+    case day
+}
+
+/// A completed session split into regular time and overtime.
+struct WorkedSession {
+    let entry: ClockEntry
+    let timeWorked: TimeInterval
+    let hoursBeforeOvertime: TimeInterval
+
+    var overtime: TimeInterval {
+        max(0, timeWorked - hoursBeforeOvertime)
+    }
+
+    var regularTime: TimeInterval {
+        timeWorked - overtime
+    }
+}
 
 /// Aggregated working time and estimated pay for a set of clock entries.
 struct EarningsSummary {
@@ -95,24 +136,53 @@ struct EarningsSummary {
 }
 
 enum EarningsCalculator {
+    /// Completed sessions in clock-in order. A session belongs to the day it started on.
+    static func sessions(
+        _ entries: [ClockEntry],
+        standardWorkingHours: TimeInterval,
+        overtimeBasis: OvertimeBasis,
+        roundingMinutes: Int
+    ) -> [WorkedSession] {
+        var timeWorkedByDay: [Date: TimeInterval] = [:]
+        return entries
+            .sorted { ($0.clockInTime ?? .distantPast) < ($1.clockInTime ?? .distantPast) }
+            .compactMap { entry in
+                guard let clockInTime = entry.clockInTime,
+                      let timeWorked = entry.roundedTimeWorked(minutes: roundingMinutes) else { return nil }
+                let day = Calendar.current.startOfDay(for: clockInTime)
+                let earlierTimeWorked = overtimeBasis == .day ? timeWorkedByDay[day, default: 0] : 0
+                timeWorkedByDay[day, default: 0] += timeWorked
+                return WorkedSession(
+                    entry: entry,
+                    timeWorked: timeWorked,
+                    hoursBeforeOvertime: max(0, standardWorkingHours - earlierTimeWorked)
+                )
+            }
+    }
+
     /// Summarizes completed entries into worked/overtime hours and estimated
     /// pay. Regular hours are paid at `hourlyRate`; hours beyond
-    /// `standardWorkingHours` per entry at `hourlyRate * overtimeMultiplier`.
+    /// `standardWorkingHours` per session or day at `hourlyRate * overtimeMultiplier`.
     static func summarize(
         _ entries: [ClockEntry],
         standardWorkingHours: TimeInterval,
+        overtimeBasis: OvertimeBasis,
         hourlyRate: Double,
         overtimeMultiplier: Double,
         roundingMinutes: Int
     ) -> EarningsSummary {
         var summary = EarningsSummary()
         var days: Set<Date> = []
-        for entry in entries {
-            guard let timeWorked = entry.roundedTimeWorked(minutes: roundingMinutes) else { continue }
-            let overtime = max(0, timeWorked - standardWorkingHours)
-            summary.regularTime += timeWorked - overtime
-            summary.overtime += overtime
-            if let clockInTime = entry.clockInTime {
+        let sessions = sessions(
+            entries,
+            standardWorkingHours: standardWorkingHours,
+            overtimeBasis: overtimeBasis,
+            roundingMinutes: roundingMinutes
+        )
+        for session in sessions {
+            summary.regularTime += session.regularTime
+            summary.overtime += session.overtime
+            if let clockInTime = session.entry.clockInTime {
                 days.insert(Calendar.current.startOfDay(for: clockInTime))
             }
         }

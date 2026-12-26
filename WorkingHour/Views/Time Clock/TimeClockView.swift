@@ -24,8 +24,6 @@ struct TimeClockView: View {
     )
     private var completedEntries: [ClockEntry]
 
-    @State private var settingsManager = SettingsManager.shared
-
     var activeEntry: ClockEntry? {
         activeEntries.first
     }
@@ -35,12 +33,9 @@ struct TimeClockView: View {
     }
 
     @State var currentWorkingTime: TimeInterval = 0
+    @State var hoursBeforeOvertime: TimeInterval = 0
     @State var timer: Timer?
     @State var showingTasksEditor: Bool = false
-
-    var standardWorkingHours: TimeInterval {
-        settingsManager.standardWorkingHours
-    }
 
     let cornerRadius = 26.0
 
@@ -143,19 +138,19 @@ struct TimeClockView: View {
                             .fontWeight(.bold)
 
                         if currentWorkingTime > 0 {
-                            if currentWorkingTime > standardWorkingHours {
+                            if currentWorkingTime > hoursBeforeOvertime {
                                 HStack(spacing: 6.0) {
                                     Image(systemName: "exclamationmark.triangle.fill")
                                         .foregroundStyle(.red)
                                     Text("TimeClock.Overtime")
                                         .fontWeight(.semibold)
-                                    Text(formatTimeInterval(currentWorkingTime - standardWorkingHours))
+                                    Text(formatTimeInterval(currentWorkingTime - hoursBeforeOvertime))
                                 }
                                 .foregroundStyle(.red)
                                 .font(.subheadline)
                                 .padding(.top, 4.0)
                             } else {
-                                let remaining = standardWorkingHours - currentWorkingTime
+                                let remaining = hoursBeforeOvertime - currentWorkingTime
                                 HStack(spacing: 6.0) {
                                     Image(systemName: "clock.badge.checkmark.fill")
                                     Text("TimeClock.Remaining")
@@ -322,6 +317,7 @@ struct TimeClockView: View {
             currentWorkingTime = 0
             return
         }
+        hoursBeforeOvertime = activeEntry.hoursBeforeOvertime()
         let totalTime = Date.now.timeIntervalSince(clockInTime)
         let openBreakTime = activeEntry.openBreak.map { Date.now.timeIntervalSince($0.start) } ?? 0
         currentWorkingTime = totalTime - activeEntry.breakTime() - openBreakTime

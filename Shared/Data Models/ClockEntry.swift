@@ -85,7 +85,7 @@ final class ClockEntry: Identifiable {
                 isOnBreak: self.isOnBreak,
                 breakStartTime: self.isOnBreak ? openBreak?.start : nil,
                 totalBreakTime: breakTime(),
-                standardWorkingHours: SettingsManager.shared.standardWorkingHours,
+                standardWorkingHours: hoursBeforeOvertime(),
                 defaultBreakDuration: SettingsManager.shared.defaultBreakDuration
             )
         )

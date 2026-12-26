@@ -7,6 +7,7 @@
 
 import Komponents
 import SwiftUI
+import WidgetKit
 
 struct MoreView: View {
     @State var settingsManager = SettingsManager.shared
@@ -14,6 +15,7 @@ struct MoreView: View {
 
     @State private var workingHours: Double = 8.0
     @State private var breakMinutes: Double = 60.0
+    @State private var overtimeBasis: OvertimeBasis = .session
     @State private var roundingMinutes: Int = 0
 
     private let selectableRoundingMinutes: [Int] = [5, 10, 15, 30]
@@ -78,6 +80,21 @@ struct MoreView: View {
                 }
 
                 Section {
+                    Picker("Settings.OvertimeBasis.Title", selection: $overtimeBasis) {
+                        Text("Settings.OvertimeBasis.Session")
+                            .tag(OvertimeBasis.session)
+                        Text("Settings.OvertimeBasis.Day")
+                            .tag(OvertimeBasis.day)
+                    }
+                } header: {
+                    Text("Shared.Overtime")
+                } footer: {
+                    Text("Settings.OvertimeBasis.Footer")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Section {
                     Picker("Settings.Rounding.Title", selection: $roundingMinutes) {
                         Text("Settings.Rounding.Off")
                             .tag(0)
@@ -131,6 +148,10 @@ struct MoreView: View {
             .onChange(of: breakMinutes) { _, _ in
                 saveSettings()
             }
+            .onChange(of: overtimeBasis) { _, _ in
+                saveSettings()
+                refreshActiveSession()
+            }
             .onChange(of: roundingMinutes) { _, _ in
                 saveSettings()
             }
@@ -140,12 +161,22 @@ struct MoreView: View {
     private func loadSettings() {
         workingHours = settingsManager.standardWorkingHours / 3600.0
         breakMinutes = settingsManager.defaultBreakDuration / 60.0
+        overtimeBasis = settingsManager.overtimeBasis
         roundingMinutes = settingsManager.timeRoundingMinutes
     }
 
     private func saveSettings() {
         settingsManager.standardWorkingHours = workingHours * 3600
         settingsManager.defaultBreakDuration = breakMinutes * 60
+        settingsManager.overtimeBasis = overtimeBasis
         settingsManager.timeRoundingMinutes = roundingMinutes
+    }
+
+    private func refreshActiveSession() {
+        WidgetCenter.shared.reloadAllTimelines()
+        guard let sessionData = ClockService.shared.activeEntry()?.toWorkSessionData() else { return }
+        Task {
+            await LiveActivities.updateActivity(with: sessionData)
+        }
     }
 }

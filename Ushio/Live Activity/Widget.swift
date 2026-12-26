@@ -137,9 +137,10 @@ struct UshioLiveActivity: Widget {
                         }
                         return 0
                     }()
+                    let total = max(context.state.standardWorkingHours, 1)
                     ProgressView(
-                        value: min(workingTime, context.state.standardWorkingHours),
-                        total: context.state.standardWorkingHours
+                        value: min(max(workingTime, 0), total),
+                        total: total
                     )
                     .progressViewStyle(.circular)
                     .tint(sessionTint(context.state))

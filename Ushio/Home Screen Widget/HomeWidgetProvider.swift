@@ -84,7 +84,6 @@ struct HomeWidgetProvider: TimelineProvider {
     @MainActor
     private func fetchEntry() -> HomeWidgetEntry {
         let modelContext = SharedModelContainer.shared.container.mainContext
-        let standardWorkingHours = SettingsManager.shared.standardWorkingHours
 
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: .now)
@@ -107,7 +106,7 @@ struct HomeWidgetProvider: TimelineProvider {
                 clockOutTime: nil,
                 isOnBreak: false,
                 totalBreakTime: 0,
-                standardWorkingHours: standardWorkingHours
+                standardWorkingHours: SettingsManager.shared.standardWorkingHours
             )
         }
 
@@ -117,7 +116,7 @@ struct HomeWidgetProvider: TimelineProvider {
             clockOutTime: entry.clockOutTime,
             isOnBreak: entry.isOnBreak,
             totalBreakTime: entry.breakTime(),
-            standardWorkingHours: standardWorkingHours
+            standardWorkingHours: entry.hoursBeforeOvertime()
         )
     }
 }

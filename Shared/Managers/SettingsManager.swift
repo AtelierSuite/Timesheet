@@ -13,7 +13,7 @@ final class SettingsManager {
 
     static let shared = SettingsManager()
 
-    private let defaults = UserDefaults(suiteName: "group.com.tsubuzaki.WorkingHour") ?? UserDefaults.standard
+    private let defaults: UserDefaults
 
     // MARK: - Keys
 
@@ -34,6 +34,7 @@ final class SettingsManager {
         static let isOnAwayBreak = "isOnAwayBreak"
         static let hourlyRate = "hourlyRate"
         static let overtimeRateMultiplier = "overtimeRateMultiplier"
+        static let overtimeBasis = "overtimeBasis"
         static let currencyCode = "currencyCode"
         static let timeRoundingMinutes = "timeRoundingMinutes"
         static let exportIncludeStartEndTimes = "exportIncludeStartEndTimes"
@@ -182,6 +183,15 @@ final class SettingsManager {
         }
     }
 
+    var overtimeBasis: OvertimeBasis {
+        get {
+            defaults.string(forKey: Keys.overtimeBasis).flatMap(OvertimeBasis.init) ?? .session
+        }
+        set {
+            defaults.set(newValue.rawValue, forKey: Keys.overtimeBasis)
+        }
+    }
+
     /// ISO 4217 currency code used to display earnings.
     var currencyCode: String {
         get {
@@ -319,7 +329,8 @@ final class SettingsManager {
 
     // MARK: - Initialization
 
-    private init() {
+    init(defaults: UserDefaults = UserDefaults(suiteName: "group.com.tsubuzaki.WorkingHour") ?? .standard) {
+        self.defaults = defaults
         defaults.register(defaults: [
             Keys.defaultBreakDuration: 3600,
             Keys.clockInReminderTime: 8 * 3600,

@@ -60,6 +60,15 @@ struct TimesheetExporter {
         WorkSessionStore.entries(in: WorkSessionStore.month(month, year: year), context: modelContext)
     }
 
+    func workedSessions(_ entries: [ClockEntry]) -> [WorkedSession] {
+        EarningsCalculator.sessions(
+            entries,
+            standardWorkingHours: settingsManager.standardWorkingHours,
+            overtimeBasis: settingsManager.overtimeBasis,
+            roundingMinutes: roundingMinutes
+        )
+    }
+
     // MARK: - CSV
 
     func exportTimesheetToCSV(month: Int, year: Int) -> URL? {
@@ -122,24 +131,15 @@ struct TimesheetExporter {
         ]
         csvContent += headers.map { escapeCSV($0) }.joined(separator: ",") + "\n"
 
-        let standardHours = settingsManager.standardWorkingHours
-
-        let entries = fetchEntries(month: month, year: year)
-        for entry in entries {
-            if let clockInDate = entry.clockInDateString(),
-               let clockInDay = entry.clockInDayString(),
-               let timeWorked = entry.roundedTimeWorked(minutes: roundingMinutes) {
-                let overtime = entry.roundedOvertime(
-                    standardWorkingTime: standardHours,
-                    minutes: roundingMinutes
-                ) ?? .zero
-
+        for session in workedSessions(fetchEntries(month: month, year: year)) {
+            if let clockInDate = session.entry.clockInDateString(),
+               let clockInDay = session.entry.clockInDayString() {
                 let row = [
                     clockInDate,
                     clockInDay,
-                    formatTimeInterval(timeWorked),
-                    formatTimeInterval(standardHours),
-                    formatTimeInterval(overtime)
+                    formatTimeInterval(session.timeWorked),
+                    formatTimeInterval(session.hoursBeforeOvertime),
+                    formatTimeInterval(session.overtime)
                 ]
                 csvContent += row.map { escapeCSV($0) }.joined(separator: ",") + "\n"
             }

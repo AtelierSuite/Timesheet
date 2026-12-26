@@ -82,6 +82,7 @@ struct EarningsList: View {
     @State private var overtimeMultiplier: Double = 1.0
     @State private var currencyCode: String = "USD"
     @State private var standardWorkingHours: TimeInterval = 8 * 3600
+    @State private var overtimeBasis: OvertimeBasis = .session
     @State private var roundingMinutes: Int = 0
 
     let period: EarningsPeriod
@@ -101,6 +102,7 @@ struct EarningsList: View {
         EarningsCalculator.summarize(
             entries,
             standardWorkingHours: standardWorkingHours,
+            overtimeBasis: overtimeBasis,
             hourlyRate: hourlyRate,
             overtimeMultiplier: overtimeMultiplier,
             roundingMinutes: roundingMinutes
@@ -152,6 +154,7 @@ struct EarningsList: View {
                         entries: entries,
                         period: period,
                         standardWorkingHours: standardWorkingHours,
+                        overtimeBasis: overtimeBasis,
                         roundingMinutes: roundingMinutes
                     )
                 }
@@ -207,6 +210,7 @@ struct EarningsList: View {
         overtimeMultiplier = settingsManager.overtimeRateMultiplier
         currencyCode = settingsManager.currencyCode
         standardWorkingHours = settingsManager.standardWorkingHours
+        overtimeBasis = settingsManager.overtimeBasis
         roundingMinutes = settingsManager.timeRoundingMinutes
     }
 
