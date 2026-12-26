@@ -93,16 +93,7 @@ struct EarningsList: View {
     init(period: EarningsPeriod) {
         self.period = period
 
-        let interval = period.interval(containing: .now)
-        let startDate = interval.start
-        let endDate = interval.end
-        let predicate = #Predicate<ClockEntry> { entry in
-            if let clockInTime = entry.clockInTime {
-                clockInTime >= startDate && clockInTime < endDate
-            } else {
-                false
-            }
-        }
+        let predicate = WorkSessionStore.predicate(in: period.interval(containing: .now))
         _entries = Query(filter: predicate, sort: [SortDescriptor(\.clockInTime)])
     }
 

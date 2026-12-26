@@ -138,26 +138,7 @@ struct TimesheetList: View {
     init(month: Int, year: Int, entryBeingEdited: Binding<ClockEntry?>, namespace: Namespace.ID) {
         self._entryBeingEdited = entryBeingEdited
 
-        let calendar = Calendar.current
-        var components = DateComponents()
-        components.year = year
-        components.month = month
-        components.day = 1
-        components.hour = 0
-        components.minute = 0
-        components.second = 0
-
-        let startDate = calendar.date(from: components) ?? .distantPast
-        let endDate = calendar.date(byAdding: .month, value: 1, to: startDate)?.addingTimeInterval(-1) ?? .distantFuture
-
-        let predicate = #Predicate<ClockEntry> { entry in
-            if let clockInTime = entry.clockInTime {
-                clockInTime >= startDate && clockInTime <= endDate
-            } else {
-                false
-            }
-        }
-
+        let predicate = WorkSessionStore.predicate(in: WorkSessionStore.month(month, year: year))
         _entries = Query(filter: predicate, sort: [SortDescriptor(\.clockInTime, order: .reverse)])
 
         self.namespace = namespace

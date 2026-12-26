@@ -57,36 +57,7 @@ struct TimesheetExporter {
     }
 
     func fetchEntries(month: Int, year: Int) -> [ClockEntry] {
-        let calendar = Calendar.current
-
-        var components = DateComponents()
-        components.year = year
-        components.month = month
-        components.day = 1
-        components.hour = 0
-        components.minute = 0
-        components.second = 0
-
-        let startDate = calendar.date(from: components) ?? .distantPast
-        let endDate = calendar.date(byAdding: .month, value: 1, to: startDate)?.addingTimeInterval(-1) ?? .distantFuture
-
-        let descriptor = FetchDescriptor<ClockEntry>(
-            predicate: #Predicate<ClockEntry> { entry in
-                if let clockInTime = entry.clockInTime {
-                    clockInTime >= startDate && clockInTime <= endDate
-                } else {
-                    false
-                }
-            },
-            sortBy: [SortDescriptor(\.clockInTime)]
-        )
-
-        do {
-            return try modelContext.fetch(descriptor)
-        } catch {
-            print("Error fetching entries for export: \(error)")
-            return []
-        }
+        WorkSessionStore.entries(in: WorkSessionStore.month(month, year: year), context: modelContext)
     }
 
     // MARK: - CSV

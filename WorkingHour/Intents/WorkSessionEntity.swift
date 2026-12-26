@@ -113,20 +113,31 @@ enum WorkSessionStore {
         (try? modelContext.fetch(FetchDescriptor<ClockEntry>())) ?? []
     }
 
-    static func entries(in interval: DateInterval) -> [ClockEntry] {
+    static func month(_ month: Int, year: Int) -> DateInterval {
+        let calendar = Calendar.current
+        return calendar.date(from: DateComponents(year: year, month: month))
+            .flatMap { calendar.dateInterval(of: .month, for: $0) }
+            ?? DateInterval(start: .distantPast, end: .distantFuture)
+    }
+
+    static func predicate(in interval: DateInterval) -> Predicate<ClockEntry> {
         let start = interval.start
         let end = interval.end
+        return #Predicate<ClockEntry> { entry in
+            if let clockInTime = entry.clockInTime {
+                clockInTime >= start && clockInTime < end
+            } else {
+                false
+            }
+        }
+    }
+
+    static func entries(in interval: DateInterval, context: ModelContext? = nil) -> [ClockEntry] {
         let descriptor = FetchDescriptor<ClockEntry>(
-            predicate: #Predicate<ClockEntry> { entry in
-                if let clockInTime = entry.clockInTime {
-                    clockInTime >= start && clockInTime < end
-                } else {
-                    false
-                }
-            },
+            predicate: predicate(in: interval),
             sortBy: [SortDescriptor(\.clockInTime)]
         )
-        return (try? modelContext.fetch(descriptor)) ?? []
+        return (try? (context ?? modelContext).fetch(descriptor)) ?? []
     }
 
     /// Worked time with the user's rounding applied; an open session counts up to now.
