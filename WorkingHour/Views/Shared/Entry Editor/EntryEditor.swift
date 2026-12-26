@@ -5,7 +5,6 @@
 //  Created by シン・ジャスティン on 2024/10/16.
 //
 
-import Komponents
 import SwiftData
 import SwiftUI
 
@@ -69,7 +68,7 @@ struct EntryEditor: View {
                 get: { breakTime.end ?? .now },
                 set: { newEnd in
                     withAnimation(.smooth(duration: 0.35)) {
-                        breakTime.end = newEnd
+                        breakTime.end = max(newEnd, breakTime.start)
                     }
                 }
             ), in: safeBreakTimeRange)
@@ -94,8 +93,11 @@ struct EntryEditor: View {
 
                 Section {
                     Button {
-                        newBreakStart = newClockInTime.addingTimeInterval(3600)
-                        newBreakEnd = newBreakStart.addingTimeInterval(3600)
+                        let sessionEnd = hasClockOutTime ? newClockOutTime : .now
+                        let sessionLength = max(0, sessionEnd.timeIntervalSince(newClockInTime))
+                        let breakLength = min(3600, sessionLength / 3)
+                        newBreakStart = newClockInTime.addingTimeInterval(breakLength)
+                        newBreakEnd = newBreakStart.addingTimeInterval(breakLength)
                         showingAddBreakAlert = true
                     } label: {
                         HStack {
@@ -106,36 +108,34 @@ struct EntryEditor: View {
                         }
                     }
 
-                    if !sortedBreakTimes.isEmpty {
-                        ForEach(Array(sortedBreakTimes.enumerated()), id: \.element.id) { index, breakTime in
-                            HStack {
-                                Image(systemName: "cup.and.heat.waves.fill")
-                                    .foregroundStyle(.orange)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("EntryEditor.Break.Number \(index + 1)")
-                                        .font(.subheadline)
-                                        .fontWeight(.semibold)
-                                    if let end = breakTime.end {
-                                        Text("\(formatTime(breakTime.start)) - \(formatTime(end))")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    } else {
-                                        Text("EntryEditor.Break.Ongoing")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
+                    ForEach(Array(sortedBreakTimes.enumerated()), id: \.element.id) { index, breakTime in
+                        HStack {
+                            Image(systemName: "cup.and.heat.waves.fill")
+                                .foregroundStyle(.orange)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("EntryEditor.Break.Number \(index + 1)")
+                                    .font(.subheadline)
+                                    .fontWeight(.semibold)
+                                if let end = breakTime.end {
+                                    Text("\(breakTime.start.shortTimeString) - \(end.shortTimeString)")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                } else {
+                                    Text("EntryEditor.Break.Ongoing")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
                                 }
-                                Spacer()
-                                Button(role: .destructive) {
-                                    withAnimation(.smooth(duration: 0.35)) {
-                                        deleteBreak(breakTime)
-                                    }
-                                } label: {
-                                    Image(systemName: "trash")
-                                        .foregroundStyle(.red)
-                                }
-                                .buttonStyle(.plain)
                             }
+                            Spacer()
+                            Button(role: .destructive) {
+                                withAnimation(.smooth(duration: 0.35)) {
+                                    deleteBreak(breakTime)
+                                }
+                            } label: {
+                                Image(systemName: "trash")
+                                    .foregroundStyle(.red)
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                 } header: {
@@ -176,24 +176,13 @@ struct EntryEditor: View {
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    if #available(iOS 26, *) {
-                        Button(role: .confirm) {
-                            entry.clockInTime = newClockInTime
-                            if hasClockOutTime {
-                                entry.clockOutTime = newClockOutTime
-                            }
-                            saveEntry()
-                            dismiss()
+                    Button(role: .confirm) {
+                        entry.clockInTime = newClockInTime
+                        if hasClockOutTime {
+                            entry.clockOutTime = newClockOutTime
                         }
-                    } else {
-                        Button("Shared.Done") {
-                            entry.clockInTime = newClockInTime
-                            if hasClockOutTime {
-                                entry.clockOutTime = newClockOutTime
-                            }
-                            saveEntry()
-                            dismiss()
-                        }
+                        updateLiveActivity()
+                        dismiss()
                     }
                 }
             }
@@ -224,12 +213,12 @@ struct EntryEditor: View {
                     .toolbarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("Shared.Cancel") {
+                            Button(role: .cancel) {
                                 showingAddBreakAlert = false
                             }
                         }
                         ToolbarItem(placement: .confirmationAction) {
-                            Button("Shared.Add") {
+                            Button(role: .confirm) {
                                 withAnimation(.smooth(duration: 0.35)) {
                                     if newBreakEnd > newBreakStart {
                                         let newBreak = Break(start: newBreakStart, end: newBreakEnd)
@@ -264,25 +253,14 @@ struct EntryEditor: View {
         modelContext.delete(breakTime)
 
         // Keep the live activity in sync while the session is still ongoing.
+        updateLiveActivity()
+    }
+
+    private func updateLiveActivity() {
         if entry.clockOutTime == nil, let sessionData = entry.toWorkSessionData() {
             Task {
                 await LiveActivities.updateActivity(with: sessionData)
             }
         }
-    }
-
-    private func saveEntry() {
-        if entry.clockOutTime == nil, let sessionData = entry.toWorkSessionData() {
-            Task {
-                await LiveActivities.updateActivity(with: sessionData)
-            }
-        }
-    }
-
-    private func formatTime(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .none
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
     }
 }

@@ -175,7 +175,7 @@ struct WorkplacesView: View {
             settingsManager.autoClockOutEnabled = newValue
         }
         .alert("Workplace.Delete.Title", isPresented: $showingDeleteAlert) {
-            Button("Shared.Cancel", role: .cancel) {
+            Button(role: .cancel) {
                 workplaceToDelete = nil
             }
             Button("Shared.Delete", role: .destructive) {

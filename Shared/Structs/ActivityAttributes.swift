@@ -19,29 +19,23 @@ struct UshioAttributes: ActivityAttributes {
         var totalBreakTime: TimeInterval
         var standardWorkingHours: TimeInterval
         var defaultBreakDuration: TimeInterval
+    }
+}
 
-        static var working: UshioAttributes.ContentState {
-            UshioAttributes.ContentState(
-                clockInTime: Date.now.addingTimeInterval(-3600),
-                clockOutTime: nil,
-                isOnBreak: false,
-                breakStartTime: nil,
-                totalBreakTime: 0,
-                standardWorkingHours: 28800,
-                defaultBreakDuration: 3600
-            )
-        }
+extension UshioAttributes.ContentState {
+    var breakEndDate: Date? {
+        guard isOnBreak, defaultBreakDuration > 0, let breakStartTime else { return nil }
+        return breakStartTime.addingTimeInterval(defaultBreakDuration)
+    }
 
-        static var onBreak: UshioAttributes.ContentState {
-            UshioAttributes.ContentState(
-                clockInTime: Date.now.addingTimeInterval(-7200),
-                clockOutTime: nil,
-                isOnBreak: true,
-                breakStartTime: Date.now.addingTimeInterval(-600),
-                totalBreakTime: 0,
-                standardWorkingHours: 28800,
-                defaultBreakDuration: 3600
-            )
-        }
+    var isExceedingBreak: Bool {
+        guard let breakEndDate else { return false }
+        return Date.now >= breakEndDate
+    }
+
+    var endWorkDate: Date {
+        clockInTime
+            .addingTimeInterval(totalBreakTime)
+            .addingTimeInterval(standardWorkingHours)
     }
 }

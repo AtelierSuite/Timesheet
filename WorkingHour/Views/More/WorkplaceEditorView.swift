@@ -25,7 +25,6 @@ struct WorkplaceEditorView: View {
 
     @State private var searchText: String = ""
     @State private var searchResults: [MKMapItem] = []
-    @State private var isSearching: Bool = false
 
     private var isEditing: Bool {
         workplace != nil
@@ -46,21 +45,17 @@ struct WorkplaceEditorView: View {
                         searchLocation()
                     }
 
-                if !searchResults.isEmpty {
-                    ForEach(searchResults, id: \.self) { item in
-                        Button {
-                            selectSearchResult(item)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 2.0) {
-                                Text(item.name ?? "")
-                                    .foregroundStyle(.primary)
-                                if #available(iOS 26.0, *) {
-                                    if let subtitle = item.address?.fullAddress {
-                                        Text(subtitle)
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                }
+                ForEach(searchResults, id: \.self) { item in
+                    Button {
+                        selectSearchResult(item)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2.0) {
+                            Text(item.name ?? "")
+                                .foregroundStyle(.primary)
+                            if let subtitle = item.address?.fullAddress {
+                                Text(subtitle)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -86,9 +81,6 @@ struct WorkplaceEditorView: View {
                 }
                 .frame(height: 250)
                 .listRowInsets(EdgeInsets())
-                .onTapGesture { _ in
-                    // Map tap handling is done via long press
-                }
 
                 VStack(alignment: .leading, spacing: 8.0) {
                     HStack {
@@ -114,7 +106,7 @@ struct WorkplaceEditorView: View {
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Shared.Save") {
+                Button(role: .confirm) {
                     save()
                 }
                 .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -149,13 +141,11 @@ struct WorkplaceEditorView: View {
         let trimmed = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
 
-        isSearching = true
         let request = MKLocalSearch.Request()
         request.naturalLanguageQuery = trimmed
 
         let search = MKLocalSearch(request: request)
         search.start { response, _ in
-            isSearching = false
             if let response {
                 searchResults = Array(response.mapItems.prefix(5))
             }
@@ -163,11 +153,7 @@ struct WorkplaceEditorView: View {
     }
 
     private func selectSearchResult(_ item: MKMapItem) {
-        if #available(iOS 26.0, *) {
-            coordinate = item.location.coordinate
-        } else {
-            coordinate = item.placemark.coordinate
-        }
+        coordinate = item.location.coordinate
         if name.isEmpty {
             name = item.name ?? ""
         }
@@ -194,7 +180,6 @@ struct WorkplaceEditorView: View {
 
         do {
             try modelContext.save()
-            DataManager.shared.loadAll()
         } catch {
             log("WorkplaceEditorView: Error saving workplace: \(error)")
         }
@@ -202,21 +187,5 @@ struct WorkplaceEditorView: View {
         GeofencingManager.shared.startMonitoringWorkplaces()
 
         dismiss()
-    }
-}
-
-// MARK: - CLPlacemark Extension
-
-extension CLPlacemark {
-    var formattedAddress: String? {
-        let components = [
-            subThoroughfare,
-            thoroughfare,
-            locality,
-            administrativeArea,
-            postalCode,
-            country
-        ].compactMap { $0 }
-        return components.isEmpty ? nil : components.joined(separator: ", ")
     }
 }

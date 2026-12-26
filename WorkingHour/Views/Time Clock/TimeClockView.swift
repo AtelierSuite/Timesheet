@@ -10,7 +10,6 @@ import SwiftUI
 
 struct TimeClockView: View {
 
-    @Environment(\.modelContext) private var modelContext
     @Query(
         filter: #Predicate<ClockEntry> { $0.clockOutTime == nil },
         sort: \.clockInTime,
@@ -25,8 +24,6 @@ struct TimeClockView: View {
     )
     private var completedEntries: [ClockEntry]
 
-    @State private var settingsManager = SettingsManager.shared
-
     var activeEntry: ClockEntry? {
         activeEntries.first
     }
@@ -36,12 +33,9 @@ struct TimeClockView: View {
     }
 
     @State var currentWorkingTime: TimeInterval = 0
+    @State var hoursBeforeOvertime: TimeInterval = 0
     @State var timer: Timer?
     @State var showingTasksEditor: Bool = false
-
-    var standardWorkingHours: TimeInterval {
-        settingsManager.standardWorkingHours
-    }
 
     let cornerRadius = 26.0
 
@@ -144,19 +138,19 @@ struct TimeClockView: View {
                             .fontWeight(.bold)
 
                         if currentWorkingTime > 0 {
-                            if currentWorkingTime > standardWorkingHours {
+                            if currentWorkingTime > hoursBeforeOvertime {
                                 HStack(spacing: 6.0) {
                                     Image(systemName: "exclamationmark.triangle.fill")
                                         .foregroundStyle(.red)
                                     Text("TimeClock.Overtime")
                                         .fontWeight(.semibold)
-                                    Text(formatTimeInterval(currentWorkingTime - standardWorkingHours))
+                                    Text(formatTimeInterval(currentWorkingTime - hoursBeforeOvertime))
                                 }
                                 .foregroundStyle(.red)
                                 .font(.subheadline)
                                 .padding(.top, 4.0)
                             } else {
-                                let remaining = standardWorkingHours - currentWorkingTime
+                                let remaining = hoursBeforeOvertime - currentWorkingTime
                                 HStack(spacing: 6.0) {
                                     Image(systemName: "clock.badge.checkmark.fill")
                                     Text("TimeClock.Remaining")
@@ -191,13 +185,13 @@ struct TimeClockView: View {
 
                 if let activeEntry, activeEntry.clockOutTime == nil {
                     VStack(alignment: .leading, spacing: 6.0) {
-                        if let lastBreakTime = (activeEntry.breakTimes ?? []).last {
+                        if !(activeEntry.breakTimes ?? []).isEmpty {
                             Group {
                                 Text("TimeClock.Break.Title")
                                     .fontWeight(.bold)
                                 Group {
-                                    if activeEntry.isOnBreak {
-                                        Text(lastBreakTime.start, style: .relative)
+                                    if activeEntry.isOnBreak, let openBreak = activeEntry.openBreak {
+                                        Text(openBreak.start, style: .relative)
                                     } else {
                                         Text(activeEntry.breakTimeString())
                                     }
@@ -247,18 +241,15 @@ struct TimeClockView: View {
                             .foregroundStyle(.secondary)
                             .fontWeight(.bold)
 
-                        let taskCount = (activeEntry.tasks ?? []).count
-                        if taskCount > 0 {
-                            ForEach(activeEntry.tasks ?? []) { task in
-                                HStack(spacing: 8.0) {
-                                    Image(systemName: task.project != nil
-                                          ? "folder.fill" : "ellipsis.circle.fill")
-                                        .foregroundStyle(task.project != nil ? .accent : .orange)
-                                        .font(.caption)
-                                    Text(task.project?.name ?? String(localized: "Tasks.Others"))
-                                        .font(.subheadline)
-                                        .fontWeight(.medium)
-                                }
+                        ForEach(activeEntry.tasks ?? []) { task in
+                            HStack(spacing: 8.0) {
+                                Image(systemName: task.project != nil
+                                      ? "folder.fill" : "ellipsis.circle.fill")
+                                    .foregroundStyle(task.project != nil ? .accent : .orange)
+                                    .font(.caption)
+                                Text(task.project?.name ?? String(localized: "Tasks.Others"))
+                                    .font(.subheadline)
+                                    .fontWeight(.medium)
                             }
                         }
 
@@ -288,6 +279,9 @@ struct TimeClockView: View {
             .task {
                 setupView()
             }
+            .onChange(of: activeEntry?.id) { _, _ in
+                setupView()
+            }
             .onDisappear {
                 timer?.invalidate()
                 timer = nil
@@ -303,6 +297,10 @@ struct TimeClockView: View {
     func setupView() {
         if activeEntry != nil {
             startTimer()
+        } else {
+            timer?.invalidate()
+            timer = nil
+            currentWorkingTime = 0
         }
     }
 
@@ -319,42 +317,37 @@ struct TimeClockView: View {
             currentWorkingTime = 0
             return
         }
+        hoursBeforeOvertime = activeEntry.hoursBeforeOvertime()
         let totalTime = Date.now.timeIntervalSince(clockInTime)
-        let breakTime = activeEntry.breakTime()
-        currentWorkingTime = totalTime - breakTime
+        let openBreakTime = activeEntry.openBreak.map { Date.now.timeIntervalSince($0.start) } ?? 0
+        currentWorkingTime = totalTime - activeEntry.breakTime() - openBreakTime
     }
 
     func clockIn() {
         withAnimation(.smooth.speed(2.0)) {
-            ClockService.shared.clockIn(source: .manual)
-            startTimer()
+            _ = ClockService.shared.clockIn(source: .manual)
         }
     }
 
     func clockOut() {
         withAnimation(.smooth.speed(2.0)) {
-            ClockService.shared.clockOut(source: .manual)
-            timer?.invalidate()
-            timer = nil
+            _ = ClockService.shared.clockOut(source: .manual)
         }
     }
 
     func startBreak() {
         withAnimation(.smooth.speed(2.0)) {
-            ClockService.shared.startBreak(source: .manual)
+            _ = ClockService.shared.startBreak(source: .manual)
         }
     }
 
     func endBreak() {
         withAnimation(.smooth.speed(2.0)) {
-            ClockService.shared.endBreak(source: .manual)
+            _ = ClockService.shared.endBreak(source: .manual)
         }
     }
 
     func formatTimeInterval(_ interval: TimeInterval) -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .abbreviated
-        return formatter.string(from: interval) ?? ""
+        interval.hoursAndMinutes(.abbreviated)
     }
 }

@@ -35,29 +35,41 @@ extension TimesheetExporter {
     // MARK: Timesheet
 
     func exportTimesheetToExcel(month: Int, year: Int) -> URL? {
-        createIfNotExists(exportsFolderURL)
-        let filename = exportFilename(prefix: "Timesheet", extension: "xlsx", month: month, year: year)
+        writeWorkbook(prefix: "Timesheet", month: month, year: year) { workbook in
+            let worksheet = workbook.addWorksheet(name: "Timesheet")
+            worksheet.gridline(screen: false)
+            let columns = options.activeColumns
+            writeTimesheetHeaders(columns, to: worksheet, in: workbook)
+            let entries = fetchEntries(month: month, year: year)
+            let lastRowWritten = writeTimesheetRows(entries, columns: columns, to: worksheet, in: workbook)
+            writeTimesheetFooter(entries, columns: columns, at: lastRowWritten, to: worksheet, in: workbook)
+        }
+    }
+
+    private func writeWorkbook(prefix: String, month: Int, year: Int, build: (Workbook) -> Void) -> URL? {
+        createExportsFolder()
+        let filename = exportFilename(prefix: prefix, extension: "xlsx", month: month, year: year)
         let exportURL = exportsFolderURL.appendingPathComponent(filename)
-        let workbook = Workbook(name: exportURL.path(percentEncoded: false))
-        let worksheet = workbook.addWorksheet(name: "Timesheet")
-        worksheet.gridline(screen: false)
-        let columns = options.activeColumns
-        writeTimesheetHeaders(columns, to: worksheet, in: workbook)
-        let entries = fetchEntries(month: month, year: year)
-        let lastRowWritten = writeTimesheetRows(entries, columns: columns, to: worksheet, in: workbook)
-        writeTimesheetFooter(entries, columns: columns, at: lastRowWritten, to: worksheet, in: workbook)
+
+        // Workbook.close() traps if it can't write, so only the copy may touch the exports folder.
+        let temporaryURL = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).xlsx")
+        defer { try? FileManager.default.removeItem(at: temporaryURL) }
+        let workbook = Workbook(name: temporaryURL.path(percentEncoded: false))
+        build(workbook)
         workbook.close()
-        return exportURL
+
+        do {
+            try Data(contentsOf: temporaryURL).write(to: exportURL, options: .atomic)
+            return exportURL
+        } catch {
+            print("Error exporting Excel: \(error)")
+            return nil
+        }
     }
 
     func writeTimesheetHeaders(_ columns: [TimesheetColumn], to worksheet: Worksheet, in workbook: Workbook) {
         let headerFormat = workbook.addFormat()
-        headerFormat.background(color: Color(hex: 0x004561))
-        headerFormat.font(color: .white)
-        headerFormat.font(name: "Arial")
-        headerFormat.bold()
-        headerFormat.border(style: .thin)
-        headerFormat.align(vertical: .center)
+        applyHeaderStyle(to: headerFormat, background: Color(hex: 0x004561), foreground: .white)
 
         for (col, column) in columns.enumerated() {
             worksheet.write(.string(column.headerTitle), [0, col], format: headerFormat)
@@ -132,7 +144,7 @@ extension TimesheetExporter {
                             format: durationFormat
                         )
                     case .remarks:
-                        worksheet.write(.string(formatProjectTasks(entry.tasks ?? [])), [currentRow, col], format: rowFormat)
+                        worksheet.write(.string(Self.formatProjectTasks(entry.tasks ?? [])), [currentRow, col], format: rowFormat)
                     }
                 }
                 worksheet.row(UInt32(currentRow), height: Self.dataRowHeight)
@@ -168,20 +180,10 @@ extension TimesheetExporter {
         }
 
         let footerFormat = workbook.addFormat()
-        footerFormat.background(color: Color(hex: 0xE6EDF0))
-        footerFormat.font(color: .black)
-        footerFormat.font(name: "Arial")
-        footerFormat.bold()
-        footerFormat.border(style: .thin)
-        footerFormat.align(vertical: .center)
+        applyHeaderStyle(to: footerFormat, background: Color(hex: 0xE6EDF0), foreground: .black)
 
         let footerDurationFormat = workbook.addFormat()
-        footerDurationFormat.background(color: Color(hex: 0xE6EDF0))
-        footerDurationFormat.font(color: .black)
-        footerDurationFormat.font(name: "Arial")
-        footerDurationFormat.bold()
-        footerDurationFormat.border(style: .thin)
-        footerDurationFormat.align(vertical: .center)
+        applyHeaderStyle(to: footerDurationFormat, background: Color(hex: 0xE6EDF0), foreground: .black)
         footerDurationFormat.set(num_format: "[h]:mm")
 
         worksheet.merge(
@@ -224,27 +226,18 @@ extension TimesheetExporter {
     // MARK: Overtime
 
     func exportOvertimeToExcel(month: Int, year: Int) -> URL? {
-        createIfNotExists(exportsFolderURL)
-        let filename = exportFilename(prefix: "OvertimeReport", extension: "xlsx", month: month, year: year)
-        let exportURL = exportsFolderURL.appendingPathComponent(filename)
-        let workbook = Workbook(name: exportURL.path(percentEncoded: false))
-        let worksheet = workbook.addWorksheet(name: "Overtime Report")
-        worksheet.gridline(screen: false)
-        writeOvertimeHeaders(to: worksheet, in: workbook)
-        let entries = fetchEntries(month: month, year: year)
-        writeOvertimeRows(entries, to: worksheet, in: workbook)
-        workbook.close()
-        return exportURL
+        writeWorkbook(prefix: "OvertimeReport", month: month, year: year) { workbook in
+            let worksheet = workbook.addWorksheet(name: "Overtime Report")
+            worksheet.gridline(screen: false)
+            writeOvertimeHeaders(to: worksheet, in: workbook)
+            let entries = fetchEntries(month: month, year: year)
+            writeOvertimeRows(entries, to: worksheet, in: workbook)
+        }
     }
 
     func writeOvertimeHeaders(to worksheet: Worksheet, in workbook: Workbook) {
         let headerFormat = workbook.addFormat()
-        headerFormat.background(color: Color(hex: 0x8B0000))
-        headerFormat.font(color: .white)
-        headerFormat.font(name: "Arial")
-        headerFormat.bold()
-        headerFormat.border(style: .thin)
-        headerFormat.align(vertical: .center)
+        applyHeaderStyle(to: headerFormat, background: Color(hex: 0x8B0000), foreground: .white)
 
         worksheet.write(.string(String(localized: "Header.Date")), [0, 0], format: headerFormat)
         worksheet.write(.string(String(localized: "Header.Day")), [0, 1], format: headerFormat)
@@ -271,25 +264,19 @@ extension TimesheetExporter {
         overtimeFormat.font(color: Color(hex: 0x8B0000))
         overtimeFormat.set(num_format: "[h]:mm")
 
-        let standardHours = settingsManager.standardWorkingHours
-
         var currentRow: Int = 1
         var totalOvertime: TimeInterval = 0
 
-        for entry in entries {
-            if let clockInDate = entry.clockInDateString(),
-               let clockInDay = entry.clockInDayString(),
-               let timeWorked = entry.roundedTimeWorked(minutes: roundingMinutes) {
-                let overtime = entry.roundedOvertime(
-                    standardWorkingTime: standardHours,
-                    minutes: roundingMinutes
-                ) ?? 0
+        for session in workedSessions(entries) {
+            if let clockInDate = session.entry.clockInDateString(),
+               let clockInDay = session.entry.clockInDayString() {
+                let overtime = session.overtime
                 totalOvertime += overtime
 
                 worksheet.write(.string(clockInDate), [currentRow, 0], format: rowHeaderFormat)
                 worksheet.write(.string(clockInDay), [currentRow, 1], format: rowHeaderFormat)
-                worksheet.write(.number(excelDuration(timeWorked)), [currentRow, 2], format: durationFormat)
-                worksheet.write(.number(excelDuration(standardHours)), [currentRow, 3], format: durationFormat)
+                worksheet.write(.number(excelDuration(session.timeWorked)), [currentRow, 2], format: durationFormat)
+                worksheet.write(.number(excelDuration(session.hoursBeforeOvertime)), [currentRow, 3], format: durationFormat)
                 worksheet.write(.number(excelDuration(overtime)),
                                 [currentRow, 4], format: overtime > 0 ? overtimeFormat : durationFormat)
                 worksheet.row(UInt32(currentRow), height: Self.dataRowHeight)
@@ -298,20 +285,10 @@ extension TimesheetExporter {
         }
 
         let totalFormat = workbook.addFormat()
-        totalFormat.background(color: Color(hex: 0xE27373))
-        totalFormat.font(color: .white)
-        totalFormat.font(name: "Arial")
-        totalFormat.bold()
-        totalFormat.border(style: .thin)
-        totalFormat.align(vertical: .center)
+        applyHeaderStyle(to: totalFormat, background: Color(hex: 0xE27373), foreground: .white)
 
         let totalDurationFormat = workbook.addFormat()
-        totalDurationFormat.background(color: Color(hex: 0xE27373))
-        totalDurationFormat.font(color: .white)
-        totalDurationFormat.font(name: "Arial")
-        totalDurationFormat.bold()
-        totalDurationFormat.border(style: .thin)
-        totalDurationFormat.align(vertical: .center)
+        applyHeaderStyle(to: totalDurationFormat, background: Color(hex: 0xE27373), foreground: .white)
         totalDurationFormat.set(num_format: "[h]:mm")
 
         worksheet.merge(
@@ -333,5 +310,15 @@ extension TimesheetExporter {
         format.font(name: "Arial")
         format.border(style: .thin)
         format.align(vertical: .center)
+    }
+
+    private func applyHeaderStyle(
+        to format: Format,
+        background: xlsxwriter.Color,
+        foreground: xlsxwriter.Color
+    ) {
+        applyRowStyle(to: format, background: background)
+        format.font(color: foreground)
+        format.bold()
     }
 }

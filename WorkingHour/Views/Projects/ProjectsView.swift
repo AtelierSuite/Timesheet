@@ -81,28 +81,20 @@ struct ProjectsView: View {
             .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    if #available(iOS 26, *) {
-                        Button {
-                            showingAddProject = true
-                        } label: {
-                            Image(systemName: "plus")
-                        }
-                        .buttonStyle(.glassProminent)
-                    } else {
-                        Button {
-                            showingAddProject = true
-                        } label: {
-                            Image(systemName: "plus")
-                        }
+                    Button {
+                        showingAddProject = true
+                    } label: {
+                        Image(systemName: "plus")
                     }
+                    .buttonStyle(.glassProminent)
                 }
             }
             .alert("Projects.Add", isPresented: $showingAddProject) {
                 TextField("Projects.Name.Placeholder", text: $newProjectName)
-                Button("Shared.Cancel", role: .cancel) {
+                Button(role: .cancel) {
                     newProjectName = ""
                 }
-                Button("Shared.Add") {
+                Button(role: .confirm) {
                     addProject()
                 }
             } message: {

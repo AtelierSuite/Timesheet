@@ -71,10 +71,8 @@ struct HomeWidgetProvider: TimelineProvider {
 
             let refreshDate: Date
             if entry.isActive {
-                // Refresh every 15 minutes while working
                 refreshDate = Calendar.current.date(byAdding: .minute, value: 15, to: .now) ?? .now
             } else {
-                // Refresh every hour when idle
                 refreshDate = Calendar.current.date(byAdding: .hour, value: 1, to: .now) ?? .now
             }
 
@@ -86,7 +84,6 @@ struct HomeWidgetProvider: TimelineProvider {
     @MainActor
     private func fetchEntry() -> HomeWidgetEntry {
         let modelContext = SharedModelContainer.shared.container.mainContext
-        let standardWorkingHours = SettingsManager.shared.standardWorkingHours
 
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: .now)
@@ -101,22 +98,16 @@ struct HomeWidgetProvider: TimelineProvider {
             sortBy: [SortDescriptor(\.clockInTime, order: .reverse)]
         )
 
-        guard let entries = try? modelContext.fetch(descriptor),
-              let entry = entries.first else {
+        guard let entry = ClockService.shared.activeEntry()
+                ?? (try? modelContext.fetch(descriptor))?.first else {
             return HomeWidgetEntry(
                 date: .now,
                 clockInTime: nil,
                 clockOutTime: nil,
                 isOnBreak: false,
                 totalBreakTime: 0,
-                standardWorkingHours: standardWorkingHours
+                standardWorkingHours: SettingsManager.shared.standardWorkingHours
             )
-        }
-
-        let totalBreakTime = (entry.breakTimes ?? []).reduce(into: 0.0) { result, breakTime in
-            if let end = breakTime.end {
-                result += end.timeIntervalSince(breakTime.start)
-            }
         }
 
         return HomeWidgetEntry(
@@ -124,8 +115,8 @@ struct HomeWidgetProvider: TimelineProvider {
             clockInTime: entry.clockInTime,
             clockOutTime: entry.clockOutTime,
             isOnBreak: entry.isOnBreak,
-            totalBreakTime: totalBreakTime,
-            standardWorkingHours: standardWorkingHours
+            totalBreakTime: entry.breakTime(),
+            standardWorkingHours: entry.hoursBeforeOvertime()
         )
     }
 }

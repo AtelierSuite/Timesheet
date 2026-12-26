@@ -13,18 +13,8 @@ struct NotificationsSettingsView: View {
 
     @State private var clockInReminderEnabled: Bool = false
     @State private var clockOutReminderEnabled: Bool = false
-    @State private var clockInReminderTime: Date = {
-        var components = DateComponents()
-        components.hour = 8
-        components.minute = 0
-        return Calendar.current.date(from: components) ?? Date()
-    }()
-    @State private var clockOutReminderTime: Date = {
-        var components = DateComponents()
-        components.hour = 17
-        components.minute = 0
-        return Calendar.current.date(from: components) ?? Date()
-    }()
+    @State private var clockInReminderTime = Date(secondsSinceMidnight: 8 * 3600)
+    @State private var clockOutReminderTime = Date(secondsSinceMidnight: 17 * 3600)
     @State private var breakStartReminderEnabled: Bool = false
     @State private var breakEndReminderEnabled: Bool = false
 
@@ -95,8 +85,8 @@ struct NotificationsSettingsView: View {
     private func loadSettings() {
         clockInReminderEnabled = settingsManager.clockInReminderEnabled
         clockOutReminderEnabled = settingsManager.clockOutReminderEnabled
-        clockInReminderTime = dateFromSecondsSinceMidnight(settingsManager.clockInReminderTime)
-        clockOutReminderTime = dateFromSecondsSinceMidnight(settingsManager.clockOutReminderTime)
+        clockInReminderTime = Date(secondsSinceMidnight: Int(settingsManager.clockInReminderTime))
+        clockOutReminderTime = Date(secondsSinceMidnight: Int(settingsManager.clockOutReminderTime))
         breakStartReminderEnabled = settingsManager.breakStartReminderEnabled
         breakEndReminderEnabled = settingsManager.breakEndReminderEnabled
     }
@@ -112,8 +102,8 @@ struct NotificationsSettingsView: View {
     private func saveNotificationSettings() {
         settingsManager.clockInReminderEnabled = clockInReminderEnabled
         settingsManager.clockOutReminderEnabled = clockOutReminderEnabled
-        settingsManager.clockInReminderTime = secondsSinceMidnight(from: clockInReminderTime)
-        settingsManager.clockOutReminderTime = secondsSinceMidnight(from: clockOutReminderTime)
+        settingsManager.clockInReminderTime = Double(clockInReminderTime.secondsSinceMidnight)
+        settingsManager.clockOutReminderTime = Double(clockOutReminderTime.secondsSinceMidnight)
 
         let notificationManager = NotificationManager.shared
 
@@ -140,19 +130,5 @@ struct NotificationsSettingsView: View {
                 await notificationManager.cancelClockOutReminder()
             }
         }
-    }
-
-    private func secondsSinceMidnight(from date: Date) -> Double {
-        let components = Calendar.current.dateComponents([.hour, .minute], from: date)
-        return Double((components.hour ?? 0) * 3600 + (components.minute ?? 0) * 60)
-    }
-
-    private func dateFromSecondsSinceMidnight(_ seconds: Double) -> Date {
-        let hour = Int(seconds) / 3600
-        let minute = (Int(seconds) % 3600) / 60
-        var components = DateComponents()
-        components.hour = hour
-        components.minute = minute
-        return Calendar.current.date(from: components) ?? Date()
     }
 }

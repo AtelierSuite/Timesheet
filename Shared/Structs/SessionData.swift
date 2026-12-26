@@ -9,11 +9,5 @@ import Foundation
 
 struct WorkSessionData {
     let entryId: String
-    let clockInTime: Date
-    let clockOutTime: Date?
-    let isOnBreak: Bool
-    let breakStartTime: Date?
-    let totalBreakTime: TimeInterval
-    let standardWorkingHours: TimeInterval
-    let defaultBreakDuration: TimeInterval
+    let state: UshioAttributes.ContentState
 }

@@ -5,7 +5,6 @@
 //  Created by Assistant on 2026/02/20.
 //
 
-import ActivityKit
 import CoreLocation
 import Foundation
 import SwiftData
@@ -29,7 +28,6 @@ final class GeofencingManager: NSObject {
     private let locationManager = CLLocationManager()
 
     var authorizationStatus: CLAuthorizationStatus = .notDetermined
-    var isMonitoring: Bool = false
 
     // MARK: Hint verification
 
@@ -116,7 +114,7 @@ final class GeofencingManager: NSObject {
     }
 
     var hasAlwaysAuthorization: Bool {
-        locationManager.authorizationStatus == .authorizedAlways
+        authorizationStatus == .authorizedAlways
     }
 
     var hasAnyAuthorization: Bool {
@@ -179,7 +177,6 @@ final class GeofencingManager: NSObject {
             log("GeofencingManager: Monitoring \(workplace.name) (r=\(workplace.radius)m)", prefix: "MIKA")
         }
 
-        isMonitoring = !workplaces.isEmpty
         log("GeofencingManager: Monitoring \(workplaces.count) workplace(s)", prefix: "MIKA")
     }
 
@@ -187,7 +184,6 @@ final class GeofencingManager: NSObject {
         for region in locationManager.monitoredRegions {
             locationManager.stopMonitoring(for: region)
         }
-        isMonitoring = false
         log("GeofencingManager: Stopped monitoring all regions", prefix: "MIKA")
     }
 

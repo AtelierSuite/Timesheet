@@ -27,27 +27,12 @@ struct HomeWidgetView: View {
 
     var smallWidget: some View {
         VStack(alignment: .leading, spacing: 6.0) {
-            HStack(spacing: 4.0) {
-                Image(systemName: statusIcon)
-                    .font(.caption2)
-                    .foregroundStyle(statusColor)
-                Text(statusText)
-                    .font(.caption2)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(statusColor)
-            }
+            statusHeader
 
             Spacer()
 
             if let clockInTime = entry.clockInTime {
-                VStack(alignment: .leading, spacing: 2.0) {
-                    Text("TimeClock.Work.ClockIn")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                    Text(clockInTime, style: .time)
-                        .font(.title3)
-                        .fontWeight(.bold)
-                }
+                clockInBlock(clockInTime)
 
                 if entry.clockOutTime != nil {
                     if let timeWorked = entry.timeWorked {
@@ -117,27 +102,12 @@ struct HomeWidgetView: View {
     var mediumWidgetContent: some View {
         HStack(spacing: 16.0) {
             VStack(alignment: .leading, spacing: 6.0) {
-                HStack(spacing: 4.0) {
-                    Image(systemName: statusIcon)
-                        .font(.caption2)
-                        .foregroundStyle(statusColor)
-                    Text(statusText)
-                        .font(.caption2)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(statusColor)
-                }
+                statusHeader
 
                 Spacer()
 
                 if let clockInTime = entry.clockInTime {
-                    VStack(alignment: .leading, spacing: 2.0) {
-                        Text("TimeClock.Work.ClockIn")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                        Text(clockInTime, style: .time)
-                            .font(.title3)
-                            .fontWeight(.bold)
-                    }
+                    clockInBlock(clockInTime)
 
                     if let clockOutTime = entry.clockOutTime {
                         VStack(alignment: .leading, spacing: 2.0) {
@@ -233,6 +203,31 @@ struct HomeWidgetView: View {
         }
     }
 
+    // MARK: - Shared Blocks
+
+    private var statusHeader: some View {
+        HStack(spacing: 4.0) {
+            Image(systemName: statusIcon)
+                .font(.caption2)
+                .foregroundStyle(statusColor)
+            Text(statusText)
+                .font(.caption2)
+                .fontWeight(.semibold)
+                .foregroundStyle(statusColor)
+        }
+    }
+
+    private func clockInBlock(_ clockInTime: Date) -> some View {
+        VStack(alignment: .leading, spacing: 2.0) {
+            Text("TimeClock.Work.ClockIn")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            Text(clockInTime, style: .time)
+                .font(.title3)
+                .fontWeight(.bold)
+        }
+    }
+
     // MARK: - Helpers
 
     var statusIcon: String {
@@ -272,9 +267,6 @@ struct HomeWidgetView: View {
     }
 
     func formatTimeInterval(_ interval: TimeInterval) -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .abbreviated
-        return formatter.string(from: max(0, interval)) ?? ""
+        interval.hoursAndMinutes(.abbreviated)
     }
 }

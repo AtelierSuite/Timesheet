@@ -108,7 +108,7 @@ final class ClockService {
         // `breakTimes` is an unordered SwiftData relationship, so find the
         // open break explicitly rather than relying on `.last`.
         if entry.isOnBreak,
-           let openBreak = (entry.breakTimes ?? []).first(where: { $0.end == nil }) {
+           let openBreak = entry.openBreak {
             openBreak.end = max(date, openBreak.start)
         }
         entry.isOnBreak = false
@@ -176,7 +176,7 @@ final class ClockService {
         // open break explicitly rather than relying on `.last`.
         guard let entry = activeEntry(),
               entry.isOnBreak,
-              let openBreak = (entry.breakTimes ?? []).first(where: { $0.end == nil }) else {
+              let openBreak = entry.openBreak else {
             log("ClockService: No open break, ignoring break end from \(source)", prefix: "SHUN")
             return nil
         }
@@ -210,7 +210,6 @@ final class ClockService {
             log("ClockService: Error saving: \(error)", prefix: "SHUN")
         }
         modelContext.processPendingChanges()
-        DataManager.shared.loadAll()
         // Reflect the new session state on Home Screen widgets immediately
         // instead of waiting for the next timeline refresh.
         WidgetCenter.shared.reloadAllTimelines()

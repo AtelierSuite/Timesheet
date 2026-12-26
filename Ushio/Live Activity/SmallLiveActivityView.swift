@@ -15,32 +15,9 @@ import WidgetKit
 struct SmallLiveActivityView: View {
     let context: ActivityViewContext<UshioAttributes>
 
-    /// The moment the current break exceeds the configured break duration,
-    /// or `nil` when not on a break or no break duration is configured.
-    private var breakEndDate: Date? {
-        guard context.state.isOnBreak,
-              context.state.defaultBreakDuration > 0,
-              let breakStartTime = context.state.breakStartTime else {
-            return nil
-        }
-        return breakStartTime.addingTimeInterval(context.state.defaultBreakDuration)
-    }
-
-    private var isExceedingBreak: Bool {
-        guard let breakEndDate else { return false }
-        return Date.now >= breakEndDate
-    }
-
-    /// The moment the standard working hours elapse, accounting for breaks.
-    private var endWorkDate: Date {
-        context.state.clockInTime
-            .addingTimeInterval(context.state.totalBreakTime)
-            .addingTimeInterval(context.state.standardWorkingHours)
-    }
-
     /// Whether the session has passed the standard working hours.
     private var isInOvertime: Bool {
-        Date.now >= endWorkDate
+        Date.now >= context.state.endWorkDate
     }
 
     /// Solid card background keeping the Smart Stack readable: accent green
@@ -48,7 +25,7 @@ struct SmallLiveActivityView: View {
     /// has run over).
     private var backgroundTint: Color {
         if context.state.isOnBreak {
-            return isExceedingBreak ? .red : .orange
+            return context.state.isExceedingBreak ? .red : .orange
         }
         return isInOvertime ? .red : .accent
     }
@@ -129,7 +106,7 @@ struct SmallLiveActivityView: View {
     @ViewBuilder
     private var detailRow: some View {
         if context.state.isOnBreak {
-            if isExceedingBreak, let breakEndDate {
+            if context.state.isExceedingBreak, let breakEndDate = context.state.breakEndDate {
                 HStack(spacing: 3.0) {
                     Image(systemName: "exclamationmark.triangle.fill")
                     Text("Shared.BreakOvertime")
@@ -146,7 +123,7 @@ struct SmallLiveActivityView: View {
                 Image(systemName: "exclamationmark.triangle.fill")
                 Text("Shared.Overtime")
                     .fontWeight(.semibold)
-                Text(endWorkDate, style: .timer)
+                Text(context.state.endWorkDate, style: .timer)
             }
             .font(.caption2)
             .foregroundStyle(.white)
@@ -155,7 +132,7 @@ struct SmallLiveActivityView: View {
                 Image(systemName: "clock.badge.checkmark.fill")
                 Text("Shared.Remaining")
                     .fontWeight(.semibold)
-                Text(endWorkDate, style: .timer)
+                Text(context.state.endWorkDate, style: .timer)
             }
             .font(.caption2)
             .foregroundStyle(.secondary)
@@ -199,9 +176,6 @@ struct SmallLiveActivityView: View {
     }
 
     private func formatTimeInterval(_ interval: TimeInterval) -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .abbreviated
-        return formatter.string(from: interval) ?? ""
+        interval.hoursAndMinutes(.abbreviated)
     }
 }

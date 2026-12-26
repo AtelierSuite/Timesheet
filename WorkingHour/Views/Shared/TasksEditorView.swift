@@ -5,7 +5,6 @@
 //  Created by Assistant on 2026/02/07.
 //
 
-import Komponents
 import SwiftData
 import SwiftUI
 
@@ -20,24 +19,21 @@ struct TasksEditorView: View {
 
     // Tracks task description text per project ID
     @State private var projectDescriptions: [String: String] = [:]
-    // Tracks task description for the "Others" category (no project)
     @State private var othersDescription: String = ""
 
     var body: some View {
         NavigationStack {
             List {
-                if !activeProjects.isEmpty {
-                    ForEach(activeProjects) { project in
-                        Section {
-                            TextField("Tasks.Description.Placeholder",
-                                      text: binding(for: project.id),
-                                      axis: .vertical)
-                            .lineLimit(3...6)
-                        } header: {
-                            Label(project.name, systemImage: "folder.fill")
-                                .font(.headline)
-                                .foregroundStyle(.accent)
-                        }
+                ForEach(activeProjects) { project in
+                    Section {
+                        TextField("Tasks.Description.Placeholder",
+                                  text: binding(for: project.id),
+                                  axis: .vertical)
+                        .lineLimit(3...6)
+                    } header: {
+                        Label(project.name, systemImage: "folder.fill")
+                            .font(.headline)
+                            .foregroundStyle(.accent)
                     }
                 }
 
@@ -60,27 +56,14 @@ struct TasksEditorView: View {
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    if #available(iOS 26, *) {
-                        Button(role: .cancel) {
-                            dismiss()
-                        }
-                    } else {
-                        CloseButton {
-                            dismiss()
-                        }
+                    Button(role: .cancel) {
+                        dismiss()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    if #available(iOS 26, *) {
-                        Button(role: .confirm) {
-                            saveTasks()
-                            dismiss()
-                        }
-                    } else {
-                        CloseButton {
-                            saveTasks()
-                            dismiss()
-                        }
+                    Button(role: .confirm) {
+                        saveTasks()
+                        dismiss()
                     }
                 }
             }

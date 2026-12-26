@@ -34,14 +34,8 @@ struct ExportOptionsView: View {
         .toolbar {
             if showsCloseButton {
                 ToolbarItem(placement: .topBarTrailing) {
-                    if #available(iOS 26, *) {
-                        Button(role: .close) {
-                            dismiss()
-                        }
-                    } else {
-                        CloseButton {
-                            dismiss()
-                        }
+                    Button(role: .close) {
+                        dismiss()
                     }
                 }
             }

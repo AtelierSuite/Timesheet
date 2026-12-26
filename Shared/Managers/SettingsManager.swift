@@ -13,7 +13,7 @@ final class SettingsManager {
 
     static let shared = SettingsManager()
 
-    private let defaults = UserDefaults(suiteName: "group.com.tsubuzaki.WorkingHour") ?? UserDefaults.standard
+    private let defaults: UserDefaults
 
     // MARK: - Keys
 
@@ -34,6 +34,7 @@ final class SettingsManager {
         static let isOnAwayBreak = "isOnAwayBreak"
         static let hourlyRate = "hourlyRate"
         static let overtimeRateMultiplier = "overtimeRateMultiplier"
+        static let overtimeBasis = "overtimeBasis"
         static let currencyCode = "currencyCode"
         static let timeRoundingMinutes = "timeRoundingMinutes"
         static let exportIncludeStartEndTimes = "exportIncludeStartEndTimes"
@@ -57,11 +58,7 @@ final class SettingsManager {
 
     var defaultBreakDuration: TimeInterval {
         get {
-            let value = defaults.double(forKey: Keys.defaultBreakDuration)
-            if defaults.object(forKey: Keys.defaultBreakDuration) == nil {
-                return 3600
-            }
-            return value
+            defaults.double(forKey: Keys.defaultBreakDuration)
         }
         set {
             defaults.set(newValue, forKey: Keys.defaultBreakDuration)
@@ -89,11 +86,7 @@ final class SettingsManager {
     /// Stored as seconds since midnight
     var clockInReminderTime: Double {
         get {
-            let value = defaults.double(forKey: Keys.clockInReminderTime)
-            if defaults.object(forKey: Keys.clockInReminderTime) == nil {
-                return 8 * 3600 // Default: 08:00
-            }
-            return value
+            defaults.double(forKey: Keys.clockInReminderTime)
         }
         set {
             defaults.set(newValue, forKey: Keys.clockInReminderTime)
@@ -103,11 +96,7 @@ final class SettingsManager {
     /// Stored as seconds since midnight
     var clockOutReminderTime: Double {
         get {
-            let value = defaults.double(forKey: Keys.clockOutReminderTime)
-            if defaults.object(forKey: Keys.clockOutReminderTime) == nil {
-                return 17 * 3600 // Default: 17:00
-            }
-            return value
+            defaults.double(forKey: Keys.clockOutReminderTime)
         }
         set {
             defaults.set(newValue, forKey: Keys.clockOutReminderTime)
@@ -194,6 +183,15 @@ final class SettingsManager {
         }
     }
 
+    var overtimeBasis: OvertimeBasis {
+        get {
+            defaults.string(forKey: Keys.overtimeBasis).flatMap(OvertimeBasis.init) ?? .session
+        }
+        set {
+            defaults.set(newValue.rawValue, forKey: Keys.overtimeBasis)
+        }
+    }
+
     /// ISO 4217 currency code used to display earnings.
     var currencyCode: String {
         get {
@@ -206,7 +204,6 @@ final class SettingsManager {
         }
     }
 
-    /// Whether the user has set up earnings tracking.
     var isEarningsTrackingEnabled: Bool {
         hourlyRate > 0
     }
@@ -314,7 +311,6 @@ final class SettingsManager {
         }
     }
 
-    /// Convenience: returns `DateComponents` (hour + minute) for the stored clock-in time.
     var clockInReminderTimeComponents: DateComponents {
         let totalSeconds = Int(clockInReminderTime)
         var components = DateComponents()
@@ -323,7 +319,6 @@ final class SettingsManager {
         return components
     }
 
-    /// Convenience: returns `DateComponents` (hour + minute) for the stored clock-out time.
     var clockOutReminderTimeComponents: DateComponents {
         let totalSeconds = Int(clockOutReminderTime)
         var components = DateComponents()
@@ -334,28 +329,16 @@ final class SettingsManager {
 
     // MARK: - Initialization
 
-    private init() {
-        // Register defaults for first launch
+    init(defaults: UserDefaults = UserDefaults(suiteName: "group.com.tsubuzaki.WorkingHour") ?? .standard) {
+        self.defaults = defaults
         defaults.register(defaults: [
-            Keys.standardWorkingHours: 8 * 3600,
             Keys.defaultBreakDuration: 3600,
-            Keys.clockInReminderEnabled: false,
-            Keys.clockOutReminderEnabled: false,
             Keys.clockInReminderTime: 8 * 3600,
             Keys.clockOutReminderTime: 17 * 3600,
-            Keys.geofencingEnabled: false,
             Keys.autoClockInEnabled: true,
             Keys.autoClockOutEnabled: true,
-            Keys.breakStartReminderEnabled: false,
-            Keys.breakEndReminderEnabled: false,
-            Keys.sessionConfirmedAtWorkplace: false,
-            Keys.isOnAwayBreak: false,
-            Keys.hourlyRate: 0.0,
-            Keys.overtimeRateMultiplier: 1.0,
-            Keys.timeRoundingMinutes: 0,
             Keys.exportIncludeStartEndTimes: true,
             Keys.exportIncludeWorkingHours: true,
-            Keys.exportIncludeBreakStartEndTimes: false,
             Keys.exportIncludeBreakHours: true,
             Keys.exportIncludeRemarks: true
         ])

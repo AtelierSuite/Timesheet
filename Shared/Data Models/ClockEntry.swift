@@ -25,14 +25,6 @@ final class ClockEntry: Identifiable {
         self.clockInTime = clockInTime
     }
 
-    func clockIn() {
-        clockInTime = .now
-    }
-
-    func clockOut() {
-        clockOutTime = .now
-    }
-
     func clockInDateString() -> String? {
         if let clockInTime {
             let formatter = DateFormatter()
@@ -53,37 +45,8 @@ final class ClockEntry: Identifiable {
         }
     }
 
-    func clockInTimeString() -> String? {
-        if let clockInTime {
-            let formatter = DateFormatter()
-            formatter.dateStyle = .none
-            formatter.timeStyle = .short
-            return formatter.string(from: clockInTime)
-        } else {
-            return nil
-        }
-    }
-
-    func clockOutDateString() -> String? {
-        if let clockOutTime {
-            let formatter = DateFormatter()
-            formatter.dateStyle = .medium
-            formatter.timeStyle = .none
-            return formatter.string(from: clockOutTime)
-        } else {
-            return nil
-        }
-    }
-
-    func clockOutTimeString() -> String? {
-        if let clockOutTime {
-            let formatter = DateFormatter()
-            formatter.dateStyle = .none
-            formatter.timeStyle = .short
-            return formatter.string(from: clockOutTime)
-        } else {
-            return nil
-        }
+    var openBreak: Break? {
+        (breakTimes ?? []).first { $0.end == nil }
     }
 
     func breakTime() -> TimeInterval {
@@ -93,10 +56,7 @@ final class ClockEntry: Identifiable {
     }
 
     func breakTimeString() -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .full
-        return formatter.string(from: breakTime()) ?? ""
+        breakTime().hoursAndMinutes(.full)
     }
 
     func timeWorked() -> TimeInterval? {
@@ -108,29 +68,7 @@ final class ClockEntry: Identifiable {
     }
 
     func timeWorkedString() -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .full
-        return formatter.string(from: timeWorked() ?? .zero) ?? ""
-    }
-
-    func overtime(standardWorkingTime: TimeInterval = .zero) -> TimeInterval? {
-        if let timeWorked = timeWorked() {
-            if timeWorked > standardWorkingTime {
-                return timeWorked - standardWorkingTime
-            } else {
-                return .zero
-            }
-        } else {
-            return nil
-        }
-    }
-
-    func overtimeString(standardWorkingTime: TimeInterval = .zero) -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .full
-        return formatter.string(from: overtime(standardWorkingTime: standardWorkingTime) ?? .zero) ?? ""
+        (timeWorked() ?? .zero).hoursAndMinutes(.full)
     }
 
     @MainActor
@@ -139,24 +77,17 @@ final class ClockEntry: Identifiable {
             return nil
         }
 
-        let totalBreakTime = (self.breakTimes ?? []).reduce(into: 0.0) { partialResult, breakTime in
-            if let end = breakTime.end {
-                partialResult += end.timeIntervalSince(breakTime.start)
-            }
-        }
-
-        let standardWorkingHours = SettingsManager.shared.standardWorkingHours
-        let defaultBreakDuration = SettingsManager.shared.defaultBreakDuration
-
         return WorkSessionData(
             entryId: self.id,
-            clockInTime: clockInTime,
-            clockOutTime: self.clockOutTime,
-            isOnBreak: self.isOnBreak,
-            breakStartTime: self.isOnBreak ? (self.breakTimes ?? []).first(where: { $0.end == nil })?.start : nil,
-            totalBreakTime: totalBreakTime,
-            standardWorkingHours: standardWorkingHours,
-            defaultBreakDuration: defaultBreakDuration
+            state: UshioAttributes.ContentState(
+                clockInTime: clockInTime,
+                clockOutTime: self.clockOutTime,
+                isOnBreak: self.isOnBreak,
+                breakStartTime: self.isOnBreak ? openBreak?.start : nil,
+                totalBreakTime: breakTime(),
+                standardWorkingHours: hoursBeforeOvertime(),
+                defaultBreakDuration: SettingsManager.shared.defaultBreakDuration
+            )
         )
     }
 }

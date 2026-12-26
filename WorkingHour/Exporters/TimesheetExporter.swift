@@ -10,7 +10,6 @@ import SwiftData
 import SwiftUI
 import xlsxwriter
 
-let isCloudSyncEnabled = FileManager.default.url(forUbiquityContainerIdentifier: nil) != nil
 let documentsURL = FileManager.default.url(forUbiquityContainerIdentifier: nil)?.appendingPathComponent("Documents") ??
 FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
 let exportsFolderURL = documentsURL.appendingPathComponent("Exports")
@@ -58,42 +57,22 @@ struct TimesheetExporter {
     }
 
     func fetchEntries(month: Int, year: Int) -> [ClockEntry] {
-        let calendar = Calendar.current
+        WorkSessionStore.entries(in: WorkSessionStore.month(month, year: year), context: modelContext)
+    }
 
-        var components = DateComponents()
-        components.year = year
-        components.month = month
-        components.day = 1
-        components.hour = 0
-        components.minute = 0
-        components.second = 0
-
-        let startDate = calendar.date(from: components) ?? .distantPast
-        let endDate = calendar.date(byAdding: .month, value: 1, to: startDate)?.addingTimeInterval(-1) ?? .distantFuture
-
-        let descriptor = FetchDescriptor<ClockEntry>(
-            predicate: #Predicate<ClockEntry> { entry in
-                if let clockInTime = entry.clockInTime {
-                    clockInTime >= startDate && clockInTime <= endDate
-                } else {
-                    false
-                }
-            },
-            sortBy: [SortDescriptor(\.clockInTime)]
+    func workedSessions(_ entries: [ClockEntry]) -> [WorkedSession] {
+        EarningsCalculator.sessions(
+            entries,
+            standardWorkingHours: settingsManager.standardWorkingHours,
+            overtimeBasis: settingsManager.overtimeBasis,
+            roundingMinutes: roundingMinutes
         )
-
-        do {
-            return try modelContext.fetch(descriptor)
-        } catch {
-            print("Error fetching entries for export: \(error)")
-            return []
-        }
     }
 
     // MARK: - CSV
 
     func exportTimesheetToCSV(month: Int, year: Int) -> URL? {
-        createIfNotExists(exportsFolderURL)
+        createExportsFolder()
         let filename = exportFilename(prefix: "Timesheet", extension: "csv", month: month, year: year)
         let exportURL = exportsFolderURL.appendingPathComponent(filename)
 
@@ -114,13 +93,13 @@ struct TimesheetExporter {
                     switch column {
                     case .date: clockInDate
                     case .day: clockInDay
-                    case .startTime: formatTime(clockInTime)
-                    case .endTime: formatTime(clockOutTime)
+                    case .startTime: clockInTime.shortTimeString
+                    case .endTime: clockOutTime.shortTimeString
                     case .breakStart: formatTimes(breaks.map(\.start))
                     case .breakEnd: formatTimes(breaks.map(\.end))
                     case .breakTime: formatTimeInterval(entry.roundedBreakTime(minutes: roundingMinutes))
                     case .workingTime: formatTimeInterval(entry.roundedTimeWorked(minutes: roundingMinutes) ?? .zero)
-                    case .remarks: formatProjectTasks(entry.tasks ?? [])
+                    case .remarks: Self.formatProjectTasks(entry.tasks ?? [])
                     }
                 }
                 csvContent += row.map { escapeCSV($0) }.joined(separator: ",") + "\n"
@@ -137,7 +116,7 @@ struct TimesheetExporter {
     }
 
     func exportOvertimeToCSV(month: Int, year: Int) -> URL? {
-        createIfNotExists(exportsFolderURL)
+        createExportsFolder()
         let filename = exportFilename(prefix: "OvertimeReport", extension: "csv", month: month, year: year)
         let exportURL = exportsFolderURL.appendingPathComponent(filename)
 
@@ -152,24 +131,15 @@ struct TimesheetExporter {
         ]
         csvContent += headers.map { escapeCSV($0) }.joined(separator: ",") + "\n"
 
-        let standardHours = settingsManager.standardWorkingHours
-
-        let entries = fetchEntries(month: month, year: year)
-        for entry in entries {
-            if let clockInDate = entry.clockInDateString(),
-               let clockInDay = entry.clockInDayString(),
-               let timeWorked = entry.roundedTimeWorked(minutes: roundingMinutes) {
-                let overtime = entry.roundedOvertime(
-                    standardWorkingTime: standardHours,
-                    minutes: roundingMinutes
-                ) ?? .zero
-
+        for session in workedSessions(fetchEntries(month: month, year: year)) {
+            if let clockInDate = session.entry.clockInDateString(),
+               let clockInDay = session.entry.clockInDayString() {
                 let row = [
                     clockInDate,
                     clockInDay,
-                    formatTimeInterval(timeWorked),
-                    formatTimeInterval(standardHours),
-                    formatTimeInterval(overtime)
+                    formatTimeInterval(session.timeWorked),
+                    formatTimeInterval(session.hoursBeforeOvertime),
+                    formatTimeInterval(session.overtime)
                 ]
                 csvContent += row.map { escapeCSV($0) }.joined(separator: ",") + "\n"
             }
@@ -191,16 +161,8 @@ struct TimesheetExporter {
         return "\(yearMonth)-\(prefix).\(ext)"
     }
 
-    func createIfNotExists(_ url: URL?) {
-        if let url, !directoryExistsAtPath(url) {
-            try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: false)
-        }
-    }
-
-    func directoryExistsAtPath(_ url: URL) -> Bool {
-        var isDirectory: ObjCBool = true
-        let exists = FileManager.default.fileExists(atPath: url.path(percentEncoded: false), isDirectory: &isDirectory)
-        return exists && isDirectory.boolValue
+    func createExportsFolder() {
+        try? FileManager.default.createDirectory(at: exportsFolderURL, withIntermediateDirectories: true)
     }
 
     func escapeCSV(_ string: String) -> String {
@@ -212,15 +174,8 @@ struct TimesheetExporter {
         return result
     }
 
-    func formatTime(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .none
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
-    }
-
     func formatTimes(_ dates: [Date]) -> String {
-        dates.map { formatTime($0) }.joined(separator: ", ")
+        dates.map(\.shortTimeString).joined(separator: ", ")
     }
 
     func formatExcelTimes(_ dates: [Date]) -> String {
@@ -230,13 +185,10 @@ struct TimesheetExporter {
     }
 
     func formatTimeInterval(_ interval: TimeInterval) -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .full
-        return formatter.string(from: interval) ?? ""
+        interval.hoursAndMinutes(.full)
     }
 
-    func formatProjectTasks(_ tasks: [ProjectTask]) -> String {
+    static func formatProjectTasks(_ tasks: [ProjectTask]) -> String {
         guard !tasks.isEmpty else { return "" }
 
         return tasks.map { task in

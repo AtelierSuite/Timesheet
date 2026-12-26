@@ -19,6 +19,8 @@ extension TimesheetExporter {
         static let minimumRowHeight = 24.0
         static let cellPadding = 5.0
         static let minimumRemarksWidth = 100.0
+        static let earningsLineHeight = 16.0
+        static let earningsSummaryHeight = earningsLineHeight * 4 + 4.0
 
         static let headerColor = UIColor(red: 0.0, green: 0.27, blue: 0.38, alpha: 1.0)
         static let stripeColor = UIColor(red: 0.95, green: 0.95, blue: 0.97, alpha: 1.0)
@@ -62,7 +64,7 @@ extension TimesheetExporter {
     }
 
     func exportTimesheetToPDF(month: Int, year: Int) -> URL? {
-        createIfNotExists(exportsFolderURL)
+        createExportsFolder()
         let filename = exportFilename(prefix: "Timesheet", extension: "pdf", month: month, year: year)
         let exportURL = exportsFolderURL.appendingPathComponent(filename)
 
@@ -115,7 +117,13 @@ extension TimesheetExporter {
                     month: month,
                     year: year
                 )
-                drawEarningsSummary(entries, at: cursorY + 24.0)
+                if settingsManager.isEarningsTrackingEnabled {
+                    cursorY += 24.0
+                    if cursorY + PDFLayout.earningsSummaryHeight > PDFLayout.pageSize.height - PDFLayout.margin {
+                        cursorY = beginPage(context, month: month, year: year)
+                    }
+                    drawEarningsSummary(entries, at: cursorY)
+                }
             }
             return exportURL
         } catch {
@@ -202,13 +210,13 @@ extension TimesheetExporter {
             switch column {
             case .date: clockInDate
             case .day: clockInDay
-            case .startTime: formatTime(clockInTime)
-            case .endTime: formatTime(clockOutTime)
+            case .startTime: clockInTime.shortTimeString
+            case .endTime: clockOutTime.shortTimeString
             case .breakStart: formatTimes(breaks.map(\.start))
             case .breakEnd: formatTimes(breaks.map(\.end))
             case .breakTime: formatShortTimeInterval(entry.roundedBreakTime(minutes: roundingMinutes))
             case .workingTime: formatShortTimeInterval(entry.roundedTimeWorked(minutes: roundingMinutes) ?? .zero)
-            case .remarks: formatProjectTasks(entry.tasks ?? [])
+            case .remarks: Self.formatProjectTasks(entry.tasks ?? [])
             }
         }
     }
@@ -247,8 +255,7 @@ extension TimesheetExporter {
         columnWidths: [Double],
         fontSize: Double,
         at cursorY: Double,
-        height: Double,
-        stripe: Bool = true
+        height: Double
     ) -> Double {
         let rect = CGRect(
             x: PDFLayout.margin,
@@ -256,11 +263,7 @@ extension TimesheetExporter {
             width: PDFLayout.contentWidth,
             height: height
         )
-        if stripe {
-            PDFLayout.stripeColor.setFill()
-        } else {
-            PDFLayout.totalColor.setFill()
-        }
+        PDFLayout.stripeColor.setFill()
         UIBezierPath(rect: rect).fill()
 
         UIColor.white.setFill()
@@ -336,14 +339,12 @@ extension TimesheetExporter {
         return cursorY + rowHeight
     }
 
-    /// Draws the estimated pay block below the table when earnings tracking
-    /// is set up.
+    /// Draws the estimated pay block below the table.
     private func drawEarningsSummary(_ entries: [ClockEntry], at cursorY: Double) {
-        guard settingsManager.isEarningsTrackingEnabled else { return }
-
         let summary = EarningsCalculator.summarize(
             entries,
             standardWorkingHours: settingsManager.standardWorkingHours,
+            overtimeBasis: settingsManager.overtimeBasis,
             hourlyRate: settingsManager.hourlyRate,
             overtimeMultiplier: settingsManager.overtimeRateMultiplier,
             roundingMinutes: roundingMinutes
@@ -375,7 +376,7 @@ extension TimesheetExporter {
                 at: CGPoint(x: PDFLayout.margin + 200.0 - valueSize.width, y: lineY),
                 withAttributes: valueAttributes
             )
-            lineY += 16.0
+            lineY += PDFLayout.earningsLineHeight
         }
 
         let disclaimer = String(localized: "Earnings.Estimate.Footer")
@@ -417,9 +418,6 @@ extension TimesheetExporter {
     }
 
     private func formatShortTimeInterval(_ interval: TimeInterval) -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .abbreviated
-        return formatter.string(from: max(0, interval)) ?? ""
+        interval.hoursAndMinutes(.abbreviated)
     }
 }

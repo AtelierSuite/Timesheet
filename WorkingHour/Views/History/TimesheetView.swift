@@ -11,10 +11,7 @@ import SwiftUI
 
 struct TimesheetView: View {
 
-    @State private var modelContext: ModelContext?
     @Environment(\.modelContext) private var context
-
-    @State var isMoreViewOpen: Bool = false
 
     @State var selectedMonth: Int
     @State var selectedYear: Int
@@ -22,12 +19,9 @@ struct TimesheetView: View {
     @State var entryBeingEdited: ClockEntry?
     @State var shareableFile: ShareableFile?
     @State private var isExportOptionsOpen: Bool = false
+    @State private var isExportFailedAlertPresented: Bool = false
 
     @Namespace var namespace
-
-    var selectedDate: [Int] {
-        [selectedMonth, selectedYear]
-    }
 
     var selectableMonths: [String] {
         return Calendar.current.monthSymbols
@@ -104,7 +98,7 @@ struct TimesheetView: View {
                 }
                 .padding(.horizontal, 20.0)
                 .padding(.vertical, 8.0)
-                .adaptiveGlass()
+                .glassEffect(.regular, in: .rect(cornerRadius: 28.0))
                 .padding(.horizontal, 20.0)
                 .sheet(item: $shareableFile) { file in
                     ShareSheet(activityItems: [file.url])
@@ -116,6 +110,7 @@ struct TimesheetView: View {
                     .presentationDetents([.medium, .large])
                 }
             }
+            .alert("Export.Failed", isPresented: $isExportFailedAlertPresented) {}
             .sheet(item: $entryBeingEdited) { entry in
                 EntryEditor(entry)
                     .navigationTransition(.zoom(sourceID: entry.id, in: namespace))
@@ -127,6 +122,8 @@ struct TimesheetView: View {
         let exporter = TimesheetExporter(modelContext: context, settingsManager: .shared)
         if let url = exporter.export(format, month: selectedMonth, year: selectedYear) {
             shareableFile = ShareableFile(url: url)
+        } else {
+            isExportFailedAlertPresented = true
         }
     }
 }
@@ -141,26 +138,7 @@ struct TimesheetList: View {
     init(month: Int, year: Int, entryBeingEdited: Binding<ClockEntry?>, namespace: Namespace.ID) {
         self._entryBeingEdited = entryBeingEdited
 
-        let calendar = Calendar.current
-        var components = DateComponents()
-        components.year = year
-        components.month = month
-        components.day = 1
-        components.hour = 0
-        components.minute = 0
-        components.second = 0
-
-        let startDate = calendar.date(from: components) ?? .distantPast
-        let endDate = calendar.date(byAdding: .month, value: 1, to: startDate)?.addingTimeInterval(-1) ?? .distantFuture
-
-        let predicate = #Predicate<ClockEntry> { entry in
-            if let clockInTime = entry.clockInTime {
-                clockInTime >= startDate && clockInTime <= endDate
-            } else {
-                false
-            }
-        }
-
+        let predicate = WorkSessionStore.predicate(in: WorkSessionStore.month(month, year: year))
         _entries = Query(filter: predicate, sort: [SortDescriptor(\.clockInTime, order: .reverse)])
 
         self.namespace = namespace

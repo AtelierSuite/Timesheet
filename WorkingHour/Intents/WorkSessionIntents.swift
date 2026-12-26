@@ -251,7 +251,7 @@ struct EditWorkSessionIntent {
                 entry.isOnBreak = false
             }
             entry.clockOutTime = newClockOut
-            DataManager.shared.updateClockEntry(entry)
+            DataManager.shared.save()
             if isRunningSession, let sessionData = entry.toWorkSessionData() {
                 await LiveActivities.updateActivity(with: sessionData)
             }

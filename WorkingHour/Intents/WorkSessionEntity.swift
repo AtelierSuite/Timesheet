@@ -41,10 +41,7 @@ struct WorkSessionEntity: IndexedEntity {
         clockOut = entry.clockOutTime
         breakMinutes = Int((WorkSessionStore.breakTaken(entry) / 60).rounded())
         hoursWorked = WorkSessionStore.hours(WorkSessionStore.worked(entry))
-        tasks = (entry.tasks ?? []).map { task in
-            let projectName = task.project?.name ?? String(localized: "Tasks.Others")
-            return "\(projectName): \(task.taskDescription)"
-        }.joined(separator: "; ")
+        tasks = TimesheetExporter.formatProjectTasks(entry.tasks ?? [])
     }
 
     var displayRepresentation: DisplayRepresentation {
@@ -116,31 +113,40 @@ enum WorkSessionStore {
         (try? modelContext.fetch(FetchDescriptor<ClockEntry>())) ?? []
     }
 
-    static func entries(in interval: DateInterval) -> [ClockEntry] {
+    static func month(_ month: Int, year: Int) -> DateInterval {
+        let calendar = Calendar.current
+        return calendar.date(from: DateComponents(year: year, month: month))
+            .flatMap { calendar.dateInterval(of: .month, for: $0) }
+            ?? DateInterval(start: .distantPast, end: .distantFuture)
+    }
+
+    static func predicate(in interval: DateInterval) -> Predicate<ClockEntry> {
         let start = interval.start
         let end = interval.end
+        return #Predicate<ClockEntry> { entry in
+            if let clockInTime = entry.clockInTime {
+                clockInTime >= start && clockInTime < end
+            } else {
+                false
+            }
+        }
+    }
+
+    static func entries(in interval: DateInterval, context: ModelContext? = nil) -> [ClockEntry] {
         let descriptor = FetchDescriptor<ClockEntry>(
-            predicate: #Predicate<ClockEntry> { entry in
-                if let clockInTime = entry.clockInTime {
-                    clockInTime >= start && clockInTime < end
-                } else {
-                    false
-                }
-            },
+            predicate: predicate(in: interval),
             sortBy: [SortDescriptor(\.clockInTime)]
         )
-        return (try? modelContext.fetch(descriptor)) ?? []
+        return (try? (context ?? modelContext).fetch(descriptor)) ?? []
     }
 
     /// Worked time with the user's rounding applied; an open session counts up to now.
     static func worked(_ entry: ClockEntry) -> TimeInterval {
         if let worked = entry.roundedTimeWorked(minutes: SettingsManager.shared.timeRoundingMinutes) {
-            return max(worked, 0)
+            return worked
         }
         guard let clockInTime = entry.clockInTime else { return 0 }
-        let openBreak = (entry.breakTimes ?? []).first { $0.end == nil }
-            .map { Date.now.timeIntervalSince($0.start) } ?? 0
-        return max(Date.now.timeIntervalSince(clockInTime) - entry.breakTime() - openBreak, 0)
+        return max(Date.now.timeIntervalSince(clockInTime) - breakTaken(entry), 0)
     }
 
     /// Break time on the same basis as `worked`, so the two add up to the session's length.
@@ -148,8 +154,7 @@ enum WorkSessionStore {
         if entry.clockOutTime != nil {
             return entry.roundedBreakTime(minutes: SettingsManager.shared.timeRoundingMinutes)
         }
-        let openBreak = (entry.breakTimes ?? []).first { $0.end == nil }
-            .map { Date.now.timeIntervalSince($0.start) } ?? 0
+        let openBreak = entry.openBreak.map { Date.now.timeIntervalSince($0.start) } ?? 0
         return entry.breakTime() + openBreak
     }
 
@@ -158,10 +163,7 @@ enum WorkSessionStore {
     }
 
     nonisolated static func durationText(_ interval: TimeInterval) -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .full
-        return formatter.string(from: interval) ?? ""
+        interval.hoursAndMinutes(.full)
     }
 }
 
