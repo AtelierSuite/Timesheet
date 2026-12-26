@@ -213,12 +213,12 @@ struct EntryEditor: View {
                     .toolbarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("Shared.Cancel") {
+                            Button(role: .cancel) {
                                 showingAddBreakAlert = false
                             }
                         }
                         ToolbarItem(placement: .confirmationAction) {
-                            Button("Shared.Add") {
+                            Button(role: .confirm) {
                                 withAnimation(.smooth(duration: 0.35)) {
                                     if newBreakEnd > newBreakStart {
                                         let newBreak = Break(start: newBreakStart, end: newBreakEnd)

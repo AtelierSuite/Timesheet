@@ -106,7 +106,7 @@ struct WorkplaceEditorView: View {
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Shared.Save") {
+                Button(role: .confirm) {
                     save()
                 }
                 .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

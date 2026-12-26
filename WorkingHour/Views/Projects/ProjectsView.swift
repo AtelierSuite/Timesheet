@@ -91,10 +91,10 @@ struct ProjectsView: View {
             }
             .alert("Projects.Add", isPresented: $showingAddProject) {
                 TextField("Projects.Name.Placeholder", text: $newProjectName)
-                Button("Shared.Cancel", role: .cancel) {
+                Button(role: .cancel) {
                     newProjectName = ""
                 }
-                Button("Shared.Add") {
+                Button(role: .confirm) {
                     addProject()
                 }
             } message: {

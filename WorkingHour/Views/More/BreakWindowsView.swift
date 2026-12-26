@@ -79,7 +79,7 @@ struct BreakWindowsView: View {
         .navigationTitle("BreakWindow.Title")
         .toolbarTitleDisplayMode(.inline)
         .alert("BreakWindow.Delete.Title", isPresented: $showingDeleteAlert) {
-            Button("Shared.Cancel", role: .cancel) {
+            Button(role: .cancel) {
                 windowToDelete = nil
             }
             Button("Shared.Delete", role: .destructive) {
