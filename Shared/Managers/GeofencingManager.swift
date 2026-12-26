@@ -116,7 +116,7 @@ final class GeofencingManager: NSObject {
     }
 
     var hasAlwaysAuthorization: Bool {
-        locationManager.authorizationStatus == .authorizedAlways
+        authorizationStatus == .authorizedAlways
     }
 
     var hasAnyAuthorization: Bool {
