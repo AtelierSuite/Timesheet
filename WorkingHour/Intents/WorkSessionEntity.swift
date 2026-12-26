@@ -158,10 +158,7 @@ enum WorkSessionStore {
     }
 
     nonisolated static func durationText(_ interval: TimeInterval) -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .full
-        return formatter.string(from: interval) ?? ""
+        interval.hoursAndMinutes(.full)
     }
 }
 

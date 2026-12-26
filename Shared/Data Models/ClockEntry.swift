@@ -93,10 +93,7 @@ final class ClockEntry: Identifiable {
     }
 
     func breakTimeString() -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .full
-        return formatter.string(from: breakTime()) ?? ""
+        breakTime().hoursAndMinutes(.full)
     }
 
     func timeWorked() -> TimeInterval? {
@@ -108,29 +105,7 @@ final class ClockEntry: Identifiable {
     }
 
     func timeWorkedString() -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .full
-        return formatter.string(from: timeWorked() ?? .zero) ?? ""
-    }
-
-    func overtime(standardWorkingTime: TimeInterval = .zero) -> TimeInterval? {
-        if let timeWorked = timeWorked() {
-            if timeWorked > standardWorkingTime {
-                return timeWorked - standardWorkingTime
-            } else {
-                return .zero
-            }
-        } else {
-            return nil
-        }
-    }
-
-    func overtimeString(standardWorkingTime: TimeInterval = .zero) -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .full
-        return formatter.string(from: overtime(standardWorkingTime: standardWorkingTime) ?? .zero) ?? ""
+        (timeWorked() ?? .zero).hoursAndMinutes(.full)
     }
 
     @MainActor

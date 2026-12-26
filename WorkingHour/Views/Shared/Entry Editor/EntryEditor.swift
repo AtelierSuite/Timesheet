@@ -106,36 +106,34 @@ struct EntryEditor: View {
                         }
                     }
 
-                    if !sortedBreakTimes.isEmpty {
-                        ForEach(Array(sortedBreakTimes.enumerated()), id: \.element.id) { index, breakTime in
-                            HStack {
-                                Image(systemName: "cup.and.heat.waves.fill")
-                                    .foregroundStyle(.orange)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("EntryEditor.Break.Number \(index + 1)")
-                                        .font(.subheadline)
-                                        .fontWeight(.semibold)
-                                    if let end = breakTime.end {
-                                        Text("\(formatTime(breakTime.start)) - \(formatTime(end))")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    } else {
-                                        Text("EntryEditor.Break.Ongoing")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
+                    ForEach(Array(sortedBreakTimes.enumerated()), id: \.element.id) { index, breakTime in
+                        HStack {
+                            Image(systemName: "cup.and.heat.waves.fill")
+                                .foregroundStyle(.orange)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("EntryEditor.Break.Number \(index + 1)")
+                                    .font(.subheadline)
+                                    .fontWeight(.semibold)
+                                if let end = breakTime.end {
+                                    Text("\(breakTime.start.shortTimeString) - \(end.shortTimeString)")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                } else {
+                                    Text("EntryEditor.Break.Ongoing")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
                                 }
-                                Spacer()
-                                Button(role: .destructive) {
-                                    withAnimation(.smooth(duration: 0.35)) {
-                                        deleteBreak(breakTime)
-                                    }
-                                } label: {
-                                    Image(systemName: "trash")
-                                        .foregroundStyle(.red)
-                                }
-                                .buttonStyle(.plain)
                             }
+                            Spacer()
+                            Button(role: .destructive) {
+                                withAnimation(.smooth(duration: 0.35)) {
+                                    deleteBreak(breakTime)
+                                }
+                            } label: {
+                                Image(systemName: "trash")
+                                    .foregroundStyle(.red)
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                 } header: {
@@ -182,7 +180,7 @@ struct EntryEditor: View {
                             if hasClockOutTime {
                                 entry.clockOutTime = newClockOutTime
                             }
-                            saveEntry()
+                            updateLiveActivity()
                             dismiss()
                         }
                     } else {
@@ -191,7 +189,7 @@ struct EntryEditor: View {
                             if hasClockOutTime {
                                 entry.clockOutTime = newClockOutTime
                             }
-                            saveEntry()
+                            updateLiveActivity()
                             dismiss()
                         }
                     }
@@ -264,25 +262,14 @@ struct EntryEditor: View {
         modelContext.delete(breakTime)
 
         // Keep the live activity in sync while the session is still ongoing.
+        updateLiveActivity()
+    }
+
+    private func updateLiveActivity() {
         if entry.clockOutTime == nil, let sessionData = entry.toWorkSessionData() {
             Task {
                 await LiveActivities.updateActivity(with: sessionData)
             }
         }
-    }
-
-    private func saveEntry() {
-        if entry.clockOutTime == nil, let sessionData = entry.toWorkSessionData() {
-            Task {
-                await LiveActivities.updateActivity(with: sessionData)
-            }
-        }
-    }
-
-    private func formatTime(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .none
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
     }
 }

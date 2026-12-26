@@ -116,67 +116,41 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func sendClockInConfirmation(at clockInTime: Date) async {
-        let authorized = await requestAuthorization()
-        guard authorized else { return }
-
-        let timeFormatter = DateFormatter()
-        timeFormatter.dateStyle = .none
-        timeFormatter.timeStyle = .short
-
-        let content = UNMutableNotificationContent()
-        content.title = String(localized: "Notification.ClockedIn.Title")
-        content.body = String(localized: "Notification.ClockedIn.Body \(timeFormatter.string(from: clockInTime))")
-        content.sound = .default
-        content.interruptionLevel = .timeSensitive
-
-        let request = UNNotificationRequest(
-            identifier: Identifier.clockInConfirmation,
-            content: content,
-            trigger: nil
+        await sendConfirmation(
+            title: String(localized: "Notification.ClockedIn.Title"),
+            body: String(localized: "Notification.ClockedIn.Body \(clockInTime.shortTimeString)"),
+            identifier: Identifier.clockInConfirmation
         )
-
-        try? await center.add(request)
     }
 
     func sendBreakStartedConfirmation(at time: Date) async {
-        let authorized = await requestAuthorization()
-        guard authorized else { return }
-
-        let timeFormatter = DateFormatter()
-        timeFormatter.dateStyle = .none
-        timeFormatter.timeStyle = .short
-
-        let content = UNMutableNotificationContent()
-        content.title = String(localized: "Notification.BreakStarted.Title")
-        content.body = String(localized: "Notification.BreakStarted.Body \(timeFormatter.string(from: time))")
-        content.sound = .default
-        content.interruptionLevel = .timeSensitive
-
-        let request = UNNotificationRequest(
-            identifier: Identifier.breakStartedConfirmation,
-            content: content,
-            trigger: nil
+        await sendConfirmation(
+            title: String(localized: "Notification.BreakStarted.Title"),
+            body: String(localized: "Notification.BreakStarted.Body \(time.shortTimeString)"),
+            identifier: Identifier.breakStartedConfirmation
         )
-
-        try? await center.add(request)
     }
 
     func sendBreakEndedConfirmation(at time: Date) async {
+        await sendConfirmation(
+            title: String(localized: "Notification.BreakEnded.Title"),
+            body: String(localized: "Notification.BreakEnded.Body \(time.shortTimeString)"),
+            identifier: Identifier.breakEndedConfirmation
+        )
+    }
+
+    private func sendConfirmation(title: String, body: String, identifier: String) async {
         let authorized = await requestAuthorization()
         guard authorized else { return }
 
-        let timeFormatter = DateFormatter()
-        timeFormatter.dateStyle = .none
-        timeFormatter.timeStyle = .short
-
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Notification.BreakEnded.Title")
-        content.body = String(localized: "Notification.BreakEnded.Body \(timeFormatter.string(from: time))")
+        content.title = title
+        content.body = body
         content.sound = .default
         content.interruptionLevel = .timeSensitive
 
         let request = UNNotificationRequest(
-            identifier: Identifier.breakEndedConfirmation,
+            identifier: identifier,
             content: content,
             trigger: nil
         )
@@ -194,10 +168,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         let authorized = await requestAuthorization()
         guard authorized else { return }
 
-        let timeFormatter = DateFormatter()
-        timeFormatter.dateStyle = .none
-        timeFormatter.timeStyle = .short
-        let timeString = timeFormatter.string(from: hintDate)
+        let timeString = hintDate.shortTimeString
 
         let content = UNMutableNotificationContent()
         content.sound = .default
@@ -271,7 +242,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
                 let content = UNMutableNotificationContent()
                 content.title = String(localized: "Notification.BreakStartingSoon.Title")
                 content.body = String(
-                    localized: "Notification.BreakStartingSoon.Body \(timeString(secondsSinceMidnight: window.startSeconds))"
+                    localized: "Notification.BreakStartingSoon.Body \(Date(secondsSinceMidnight: window.startSeconds).shortTimeString)"
                 )
                 content.sound = .default
                 content.interruptionLevel = .timeSensitive
@@ -286,7 +257,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
                 let content = UNMutableNotificationContent()
                 content.title = String(localized: "Notification.BreakEndingSoon.Title")
                 content.body = String(
-                    localized: "Notification.BreakEndingSoon.Body \(timeString(secondsSinceMidnight: window.endSeconds))"
+                    localized: "Notification.BreakEndingSoon.Body \(Date(secondsSinceMidnight: window.endSeconds).shortTimeString)"
                 )
                 content.sound = .default
                 content.interruptionLevel = .timeSensitive
@@ -341,17 +312,6 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    private func timeString(secondsSinceMidnight seconds: Int) -> String {
-        var components = DateComponents()
-        components.hour = seconds / 3600
-        components.minute = (seconds % 3600) / 60
-        let date = Calendar.current.date(from: components) ?? Date()
-        let formatter = DateFormatter()
-        formatter.dateStyle = .none
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
-    }
-
     // Schedules clock-in reminders for every weekday in the next 30 days.
     func scheduleClockInReminders(at dateComponents: DateComponents) async {
         let authorized = await requestAuthorization()
@@ -359,46 +319,13 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
         await cancelClockInReminders()
 
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Notification.ClockIn.Title")
         content.body = String(localized: "Notification.ClockIn.Body")
         content.sound = .default
         content.interruptionLevel = .timeSensitive
 
-        for dayOffset in 0..<schedulingWindowDays {
-            guard let targetDate = calendar.date(byAdding: .day, value: dayOffset, to: today) else {
-                continue
-            }
-
-            let weekday = calendar.component(.weekday, from: targetDate)
-            // Skip weekends: 1 = Sunday, 7 = Saturday
-            guard weekday >= 2 && weekday <= 6 else { continue }
-
-            var triggerComponents = calendar.dateComponents([.year, .month, .day], from: targetDate)
-            triggerComponents.hour = dateComponents.hour
-            triggerComponents.minute = dateComponents.minute
-
-            // Skip if the trigger time is already in the past
-            if let triggerDate = calendar.date(from: triggerComponents), triggerDate <= Date() {
-                continue
-            }
-
-            let trigger = UNCalendarNotificationTrigger(dateMatching: triggerComponents, repeats: false)
-
-            let dateString = formatDateForIdentifier(targetDate)
-            let identifier = "\(Identifier.clockInReminderPrefix).\(dateString)"
-
-            let request = UNNotificationRequest(
-                identifier: identifier,
-                content: content,
-                trigger: trigger
-            )
-
-            try? await center.add(request)
-        }
+        await scheduleWeekdayReminders(content, identifierPrefix: Identifier.clockInReminderPrefix, at: dateComponents)
     }
 
     func cancelClockInReminders() async {
@@ -416,15 +343,31 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
         await cancelClockOutReminder()
 
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Notification.ClockOut.Title")
         content.body = String(localized: "Notification.ClockOut.Body")
         content.sound = .default
         content.interruptionLevel = .timeSensitive
         content.categoryIdentifier = Category.clockOutReminder
+
+        await scheduleWeekdayReminders(content, identifierPrefix: Identifier.clockOutReminder, at: dateComponents)
+    }
+
+    func cancelClockOutReminder() async {
+        let pendingRequests = await center.pendingNotificationRequests()
+        let clockOutIdentifiers = pendingRequests
+            .map(\.identifier)
+            .filter { $0.hasPrefix(Identifier.clockOutReminder) }
+        center.removePendingNotificationRequests(withIdentifiers: clockOutIdentifiers)
+    }
+
+    private func scheduleWeekdayReminders(
+        _ content: UNNotificationContent,
+        identifierPrefix: String,
+        at dateComponents: DateComponents
+    ) async {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
 
         for dayOffset in 0..<schedulingWindowDays {
             guard let targetDate = calendar.date(byAdding: .day, value: dayOffset, to: today) else {
@@ -447,7 +390,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             let trigger = UNCalendarNotificationTrigger(dateMatching: triggerComponents, repeats: false)
 
             let dateString = formatDateForIdentifier(targetDate)
-            let identifier = "\(Identifier.clockOutReminder).\(dateString)"
+            let identifier = "\(identifierPrefix).\(dateString)"
 
             let request = UNNotificationRequest(
                 identifier: identifier,
@@ -457,14 +400,6 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
             try? await center.add(request)
         }
-    }
-
-    func cancelClockOutReminder() async {
-        let pendingRequests = await center.pendingNotificationRequests()
-        let clockOutIdentifiers = pendingRequests
-            .map(\.identifier)
-            .filter { $0.hasPrefix(Identifier.clockOutReminder) }
-        center.removePendingNotificationRequests(withIdentifiers: clockOutIdentifiers)
     }
 
     // MARK: - UNUserNotificationCenterDelegate

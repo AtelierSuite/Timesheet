@@ -150,18 +150,4 @@ struct MoreView: View {
         settingsManager.defaultBreakDuration = breakMinutes * 60
         settingsManager.timeRoundingMinutes = roundingMinutes
     }
-
-    private func secondsSinceMidnight(from date: Date) -> Double {
-        let components = Calendar.current.dateComponents([.hour, .minute], from: date)
-        return Double((components.hour ?? 0) * 3600 + (components.minute ?? 0) * 60)
-    }
-
-    private func dateFromSecondsSinceMidnight(_ seconds: Double) -> Date {
-        let hour = Int(seconds) / 3600
-        let minute = (Int(seconds) % 3600) / 60
-        var components = DateComponents()
-        components.hour = hour
-        components.minute = minute
-        return Calendar.current.date(from: components) ?? Date()
-    }
 }

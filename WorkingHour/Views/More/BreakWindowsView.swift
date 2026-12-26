@@ -98,17 +98,7 @@ struct BreakWindowsView: View {
     }
 
     private func timeRangeString(_ window: BreakWindow) -> String {
-        formatted(window.startSeconds) + " – " + formatted(window.endSeconds)
-    }
-
-    private func formatted(_ seconds: Int) -> String {
-        var components = DateComponents()
-        components.hour = seconds / 3600
-        components.minute = (seconds % 3600) / 60
-        let date = Calendar.current.date(from: components) ?? Date()
-        let formatter = DateFormatter()
-        formatter.dateStyle = .none
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
+        Date(secondsSinceMidnight: window.startSeconds).shortTimeString + " – "
+            + Date(secondsSinceMidnight: window.endSeconds).shortTimeString
     }
 }

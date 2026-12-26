@@ -114,8 +114,8 @@ struct TimesheetExporter {
                     switch column {
                     case .date: clockInDate
                     case .day: clockInDay
-                    case .startTime: formatTime(clockInTime)
-                    case .endTime: formatTime(clockOutTime)
+                    case .startTime: clockInTime.shortTimeString
+                    case .endTime: clockOutTime.shortTimeString
                     case .breakStart: formatTimes(breaks.map(\.start))
                     case .breakEnd: formatTimes(breaks.map(\.end))
                     case .breakTime: formatTimeInterval(entry.roundedBreakTime(minutes: roundingMinutes))
@@ -212,15 +212,8 @@ struct TimesheetExporter {
         return result
     }
 
-    func formatTime(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .none
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
-    }
-
     func formatTimes(_ dates: [Date]) -> String {
-        dates.map { formatTime($0) }.joined(separator: ", ")
+        dates.map(\.shortTimeString).joined(separator: ", ")
     }
 
     func formatExcelTimes(_ dates: [Date]) -> String {
@@ -230,10 +223,7 @@ struct TimesheetExporter {
     }
 
     func formatTimeInterval(_ interval: TimeInterval) -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .full
-        return formatter.string(from: interval) ?? ""
+        interval.hoursAndMinutes(.full)
     }
 
     func formatProjectTasks(_ tasks: [ProjectTask]) -> String {

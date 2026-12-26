@@ -202,8 +202,8 @@ extension TimesheetExporter {
             switch column {
             case .date: clockInDate
             case .day: clockInDay
-            case .startTime: formatTime(clockInTime)
-            case .endTime: formatTime(clockOutTime)
+            case .startTime: clockInTime.shortTimeString
+            case .endTime: clockOutTime.shortTimeString
             case .breakStart: formatTimes(breaks.map(\.start))
             case .breakEnd: formatTimes(breaks.map(\.end))
             case .breakTime: formatShortTimeInterval(entry.roundedBreakTime(minutes: roundingMinutes))
@@ -417,9 +417,6 @@ extension TimesheetExporter {
     }
 
     private func formatShortTimeInterval(_ interval: TimeInterval) -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .abbreviated
-        return formatter.string(from: max(0, interval)) ?? ""
+        max(0, interval).hoursAndMinutes(.abbreviated)
     }
 }

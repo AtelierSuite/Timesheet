@@ -15,8 +15,8 @@ struct BreakWindowEditorView: View {
 
     var breakWindow: BreakWindow?
 
-    @State private var startTime: Date = BreakWindowEditorView.defaultTime(hour: 12)
-    @State private var endTime: Date = BreakWindowEditorView.defaultTime(hour: 13)
+    @State private var startTime: Date = Date(secondsSinceMidnight: 12 * 3600)
+    @State private var endTime: Date = Date(secondsSinceMidnight: 13 * 3600)
     @State private var isEnabled: Bool = true
 
     private var isEditing: Bool {
@@ -59,16 +59,16 @@ struct BreakWindowEditorView: View {
         }
         .task {
             if let breakWindow {
-                startTime = dateFrom(breakWindow.startSeconds)
-                endTime = dateFrom(breakWindow.endSeconds)
+                startTime = Date(secondsSinceMidnight: breakWindow.startSeconds)
+                endTime = Date(secondsSinceMidnight: breakWindow.endSeconds)
                 isEnabled = breakWindow.isEnabled
             }
         }
     }
 
     private func save() {
-        let startSeconds = secondsSinceMidnight(startTime)
-        let endSeconds = secondsSinceMidnight(endTime)
+        let startSeconds = startTime.secondsSinceMidnight
+        let endSeconds = endTime.secondsSinceMidnight
 
         if let breakWindow {
             breakWindow.startSeconds = startSeconds
@@ -85,24 +85,5 @@ struct BreakWindowEditorView: View {
             await NotificationManager.shared.refreshBreakReminders()
         }
         dismiss()
-    }
-
-    private func secondsSinceMidnight(_ date: Date) -> Int {
-        let components = Calendar.current.dateComponents([.hour, .minute], from: date)
-        return (components.hour ?? 0) * 3600 + (components.minute ?? 0) * 60
-    }
-
-    private func dateFrom(_ seconds: Int) -> Date {
-        var components = DateComponents()
-        components.hour = seconds / 3600
-        components.minute = (seconds % 3600) / 60
-        return Calendar.current.date(from: components) ?? Date()
-    }
-
-    private static func defaultTime(hour: Int) -> Date {
-        var components = DateComponents()
-        components.hour = hour
-        components.minute = 0
-        return Calendar.current.date(from: components) ?? Date()
     }
 }
