@@ -22,6 +22,13 @@
 			remoteGlobalIDString = E44D37E62D06EF5E006C9F1F;
 			remoteInfo = UshioExtension;
 		};
+		E4A710000000000000000008 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E4260F702CB6B0EA0078946D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E4260F772CB6B0EA0078946D;
+			remoteInfo = "Working Hour";
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -43,6 +50,7 @@
 		E44D37E72D06EF5E006C9F1F /* Ushio.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = Ushio.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E44D37E92D06EF5E006C9F1F /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		E44D37EB2D06EF5F006C9F1F /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		E4A710000000000000000002 /* WorkingHourTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WorkingHourTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -93,6 +101,11 @@
 			path = WorkingHour;
 			sourceTree = "<group>";
 		};
+		E4A710000000000000000003 /* WorkingHourTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WorkingHourTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -114,6 +127,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E4A710000000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -123,6 +143,7 @@
 				E4C25B742F373EBE00F3BADF /* Shared */,
 				E4C25BD12F373EE800F3BADF /* WorkingHour */,
 				E4C25B892F373EC700F3BADF /* Ushio */,
+				E4A710000000000000000003 /* WorkingHourTests */,
 				E44D37E82D06EF5E006C9F1F /* Frameworks */,
 				E4260F792CB6B0EA0078946D /* Products */,
 			);
@@ -133,6 +154,7 @@
 			children = (
 				E4260F782CB6B0EA0078946D /* Working Hour.app */,
 				E44D37E72D06EF5E006C9F1F /* Ushio.appex */,
+				E4A710000000000000000002 /* WorkingHourTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -199,6 +221,29 @@
 			productReference = E44D37E72D06EF5E006C9F1F /* Ushio.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		E4A710000000000000000001 /* WorkingHourTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E4A710000000000000000009 /* Build configuration list for PBXNativeTarget "WorkingHourTests" */;
+			buildPhases = (
+				E4A710000000000000000004 /* Sources */,
+				E4A710000000000000000005 /* Frameworks */,
+				E4A710000000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E4A710000000000000000007 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				E4A710000000000000000003 /* WorkingHourTests */,
+			);
+			name = WorkingHourTests;
+			packageProductDependencies = (
+			);
+			productName = WorkingHourTests;
+			productReference = E4A710000000000000000002 /* WorkingHourTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -214,6 +259,10 @@
 					};
 					E44D37E62D06EF5E006C9F1F = {
 						CreatedOnToolsVersion = 16.1;
+					};
+					E4A710000000000000000001 = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = E4260F772CB6B0EA0078946D;
 					};
 				};
 			};
@@ -266,6 +315,7 @@
 			targets = (
 				E4260F772CB6B0EA0078946D /* Working Hour */,
 				E44D37E62D06EF5E006C9F1F /* Ushio */,
+				E4A710000000000000000001 /* WorkingHourTests */,
 			);
 		};
 /* End PBXProject section */
@@ -279,6 +329,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		E44D37E52D06EF5E006C9F1F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E4A710000000000000000006 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -302,6 +359,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E4A710000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -309,6 +373,11 @@
 			isa = PBXTargetDependency;
 			target = E44D37E62D06EF5E006C9F1F /* Ushio */;
 			targetProxy = E44D37F92D06EF60006C9F1F /* PBXContainerItemProxy */;
+		};
+		E4A710000000000000000007 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E4260F772CB6B0EA0078946D /* Working Hour */;
+			targetProxy = E4A710000000000000000008 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -574,6 +643,38 @@
 			};
 			name = Release;
 		};
+		E4A71000000000000000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tsubuzaki.WorkingHourTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Working Hour.app/Working Hour";
+			};
+			name = Debug;
+		};
+		E4A71000000000000000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tsubuzaki.WorkingHourTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Working Hour.app/Working Hour";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -600,6 +701,15 @@
 			buildConfigurations = (
 				E44D37FE2D06EF60006C9F1F /* Debug */,
 				E44D37FF2D06EF60006C9F1F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E4A710000000000000000009 /* Build configuration list for PBXNativeTarget "WorkingHourTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E4A71000000000000000000A /* Debug */,
+				E4A71000000000000000000B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
