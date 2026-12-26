@@ -5,7 +5,6 @@
 //  Created by Assistant on 2026/02/07.
 //
 
-import Komponents
 import SwiftData
 import SwiftUI
 
@@ -57,27 +56,14 @@ struct TasksEditorView: View {
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    if #available(iOS 26, *) {
-                        Button(role: .cancel) {
-                            dismiss()
-                        }
-                    } else {
-                        CloseButton {
-                            dismiss()
-                        }
+                    Button(role: .cancel) {
+                        dismiss()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    if #available(iOS 26, *) {
-                        Button(role: .confirm) {
-                            saveTasks()
-                            dismiss()
-                        }
-                    } else {
-                        Button("Shared.Done") {
-                            saveTasks()
-                            dismiss()
-                        }
+                    Button(role: .confirm) {
+                        saveTasks()
+                        dismiss()
                     }
                 }
             }

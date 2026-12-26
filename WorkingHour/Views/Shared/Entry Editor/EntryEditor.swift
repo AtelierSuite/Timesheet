@@ -5,7 +5,6 @@
 //  Created by シン・ジャスティン on 2024/10/16.
 //
 
-import Komponents
 import SwiftData
 import SwiftUI
 
@@ -177,24 +176,13 @@ struct EntryEditor: View {
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    if #available(iOS 26, *) {
-                        Button(role: .confirm) {
-                            entry.clockInTime = newClockInTime
-                            if hasClockOutTime {
-                                entry.clockOutTime = newClockOutTime
-                            }
-                            updateLiveActivity()
-                            dismiss()
+                    Button(role: .confirm) {
+                        entry.clockInTime = newClockInTime
+                        if hasClockOutTime {
+                            entry.clockOutTime = newClockOutTime
                         }
-                    } else {
-                        Button("Shared.Done") {
-                            entry.clockInTime = newClockInTime
-                            if hasClockOutTime {
-                                entry.clockOutTime = newClockOutTime
-                            }
-                            updateLiveActivity()
-                            dismiss()
-                        }
+                        updateLiveActivity()
+                        dismiss()
                     }
                 }
             }

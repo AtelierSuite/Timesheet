@@ -5,7 +5,6 @@
 //  Created by シン・ジャスティン on 2026/02/11.
 //
 
-import Komponents
 import SwiftData
 import SwiftUI
 
@@ -59,31 +58,15 @@ struct ProjectEditorView: View {
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    if #available(iOS 26, *) {
-                        Button(role: .cancel) {
-                            dismiss()
-                        }
-                    } else {
-                        CloseButton {
-                            dismiss()
-                        }
+                    Button(role: .cancel) {
+                        dismiss()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Group {
-                        if #available(iOS 26, *) {
-                            Button(role: .confirm) {
-                                project.name = editedName.trimmingCharacters(in: .whitespaces)
-                                project.isActive = isActive
-                                dismiss()
-                            }
-                        } else {
-                            Button("Shared.Done") {
-                                project.name = editedName.trimmingCharacters(in: .whitespaces)
-                                project.isActive = isActive
-                                dismiss()
-                            }
-                        }
+                    Button(role: .confirm) {
+                        project.name = editedName.trimmingCharacters(in: .whitespaces)
+                        project.isActive = isActive
+                        dismiss()
                     }
                     .disabled(editedName.trimmingCharacters(in: .whitespaces).isEmpty)
                 }

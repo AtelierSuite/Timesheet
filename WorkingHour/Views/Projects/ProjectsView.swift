@@ -81,20 +81,12 @@ struct ProjectsView: View {
             .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    if #available(iOS 26, *) {
-                        Button {
-                            showingAddProject = true
-                        } label: {
-                            Image(systemName: "plus")
-                        }
-                        .buttonStyle(.glassProminent)
-                    } else {
-                        Button {
-                            showingAddProject = true
-                        } label: {
-                            Image(systemName: "plus")
-                        }
+                    Button {
+                        showingAddProject = true
+                    } label: {
+                        Image(systemName: "plus")
                     }
+                    .buttonStyle(.glassProminent)
                 }
             }
             .alert("Projects.Add", isPresented: $showingAddProject) {

@@ -98,7 +98,7 @@ struct TimesheetView: View {
                 }
                 .padding(.horizontal, 20.0)
                 .padding(.vertical, 8.0)
-                .adaptiveGlass()
+                .glassEffect(.regular, in: .rect(cornerRadius: 28.0))
                 .padding(.horizontal, 20.0)
                 .sheet(item: $shareableFile) { file in
                     ShareSheet(activityItems: [file.url])
