@@ -19,6 +19,8 @@ extension TimesheetExporter {
         static let minimumRowHeight = 24.0
         static let cellPadding = 5.0
         static let minimumRemarksWidth = 100.0
+        static let earningsLineHeight = 16.0
+        static let earningsSummaryHeight = earningsLineHeight * 4 + 4.0
 
         static let headerColor = UIColor(red: 0.0, green: 0.27, blue: 0.38, alpha: 1.0)
         static let stripeColor = UIColor(red: 0.95, green: 0.95, blue: 0.97, alpha: 1.0)
@@ -115,7 +117,13 @@ extension TimesheetExporter {
                     month: month,
                     year: year
                 )
-                drawEarningsSummary(entries, at: cursorY + 24.0)
+                if settingsManager.isEarningsTrackingEnabled {
+                    cursorY += 24.0
+                    if cursorY + PDFLayout.earningsSummaryHeight > PDFLayout.pageSize.height - PDFLayout.margin {
+                        cursorY = beginPage(context, month: month, year: year)
+                    }
+                    drawEarningsSummary(entries, at: cursorY)
+                }
             }
             return exportURL
         } catch {
@@ -339,8 +347,6 @@ extension TimesheetExporter {
     /// Draws the estimated pay block below the table when earnings tracking
     /// is set up.
     private func drawEarningsSummary(_ entries: [ClockEntry], at cursorY: Double) {
-        guard settingsManager.isEarningsTrackingEnabled else { return }
-
         let summary = EarningsCalculator.summarize(
             entries,
             standardWorkingHours: settingsManager.standardWorkingHours,
@@ -375,7 +381,7 @@ extension TimesheetExporter {
                 at: CGPoint(x: PDFLayout.margin + 200.0 - valueSize.width, y: lineY),
                 withAttributes: valueAttributes
             )
-            lineY += 16.0
+            lineY += PDFLayout.earningsLineHeight
         }
 
         let disclaimer = String(localized: "Earnings.Estimate.Footer")
