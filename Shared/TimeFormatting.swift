@@ -5,7 +5,7 @@ extension TimeInterval {
         let formatter = DateComponentsFormatter()
         formatter.allowedUnits = [.hour, .minute]
         formatter.unitsStyle = style
-        return formatter.string(from: self) ?? ""
+        return formatter.string(from: max(.zero, self)) ?? ""
     }
 }
 

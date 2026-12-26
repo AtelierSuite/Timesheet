@@ -220,6 +220,6 @@ struct EarningsList: View {
     }
 
     private func formatTimeInterval(_ interval: TimeInterval) -> String {
-        max(0, interval).hoursAndMinutes(.abbreviated)
+        interval.hoursAndMinutes(.abbreviated)
     }
 }

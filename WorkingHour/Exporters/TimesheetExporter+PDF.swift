@@ -417,6 +417,6 @@ extension TimesheetExporter {
     }
 
     private func formatShortTimeInterval(_ interval: TimeInterval) -> String {
-        max(0, interval).hoursAndMinutes(.abbreviated)
+        interval.hoursAndMinutes(.abbreviated)
     }
 }
