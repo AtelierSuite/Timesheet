@@ -94,7 +94,7 @@ struct EarningsList: View {
     init(period: EarningsPeriod) {
         self.period = period
 
-        let predicate = WorkSessionStore.predicate(in: period.interval(containing: .now))
+        let predicate = WorkSessionStore.predicate(in: period.interval(containing: .sessionReference))
         _entries = Query(filter: predicate, sort: [SortDescriptor(\.clockInTime)])
     }
 

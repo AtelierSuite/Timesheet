@@ -28,6 +28,14 @@ struct TimeClockView: View {
         activeEntries.first
     }
 
+    private func tasks(for entry: ClockEntry) -> [ProjectTask] {
+        #if DEBUG && ATELIER_SCREENSHOTS && targetEnvironment(simulator)
+        (entry.tasks ?? []).sorted { $0.createdAt < $1.createdAt }
+        #else
+        entry.tasks ?? []
+        #endif
+    }
+
     var lastCompletedEntry: ClockEntry? {
         completedEntries.first
     }
@@ -61,7 +69,7 @@ struct TimeClockView: View {
                                     .font(.largeTitle)
                                     .fontWeight(.bold)
                             } else {
-                                Text(Date.now, style: .date)
+                                Text(Date.sessionReference, style: .date)
                                     .foregroundStyle(.secondary)
                                     .fontWeight(.bold)
                                 Text(verbatim: "-")
@@ -133,9 +141,15 @@ struct TimeClockView: View {
                         Text("TimeClock.Work.Title")
                             .foregroundStyle(.secondary)
                             .fontWeight(.bold)
+                        #if DEBUG && ATELIER_SCREENSHOTS && targetEnvironment(simulator)
+                        Text(formatTimeInterval(Date.sessionReference.timeIntervalSince(clockInTime)))
+                            .font(.largeTitle)
+                            .fontWeight(.bold)
+                        #else
                         Text(clockInTime, style: .relative)
                             .font(.largeTitle)
                             .fontWeight(.bold)
+                        #endif
 
                         if currentWorkingTime > 0 {
                             if currentWorkingTime > hoursBeforeOvertime {
@@ -241,7 +255,7 @@ struct TimeClockView: View {
                             .foregroundStyle(.secondary)
                             .fontWeight(.bold)
 
-                        ForEach(activeEntry.tasks ?? []) { task in
+                        ForEach(tasks(for: activeEntry)) { task in
                             HStack(spacing: 8.0) {
                                 Image(systemName: task.project != nil
                                       ? "folder.fill" : "ellipsis.circle.fill")
@@ -318,8 +332,8 @@ struct TimeClockView: View {
             return
         }
         hoursBeforeOvertime = activeEntry.hoursBeforeOvertime()
-        let totalTime = Date.now.timeIntervalSince(clockInTime)
-        let openBreakTime = activeEntry.openBreak.map { Date.now.timeIntervalSince($0.start) } ?? 0
+        let totalTime = Date.sessionReference.timeIntervalSince(clockInTime)
+        let openBreakTime = activeEntry.openBreak.map { Date.sessionReference.timeIntervalSince($0.start) } ?? 0
         currentWorkingTime = totalTime - activeEntry.breakTime() - openBreakTime
     }
 

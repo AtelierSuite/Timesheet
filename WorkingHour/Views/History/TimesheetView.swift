@@ -29,13 +29,13 @@ struct TimesheetView: View {
 
     var selectableYears: [Int] {
         let startYear = 2024
-        let endYear = Calendar.current.component(.year, from: .now)
+        let endYear = Calendar.current.component(.year, from: .sessionReference)
         return Array(startYear...endYear)
     }
 
     init() {
-        _selectedMonth = State(initialValue: Calendar.current.component(.month, from: .now))
-        _selectedYear = State(initialValue: Calendar.current.component(.year, from: .now))
+        _selectedMonth = State(initialValue: Calendar.current.component(.month, from: .sessionReference))
+        _selectedYear = State(initialValue: Calendar.current.component(.year, from: .sessionReference))
     }
 
     var body: some View {
