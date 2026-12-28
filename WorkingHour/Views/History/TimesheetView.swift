@@ -29,13 +29,13 @@ struct TimesheetView: View {
 
     var selectableYears: [Int] {
         let startYear = 2024
-        let endYear = Calendar.current.component(.year, from: .now)
+        let endYear = Calendar.current.component(.year, from: .sessionReference)
         return Array(startYear...endYear)
     }
 
     init() {
-        _selectedMonth = State(initialValue: Calendar.current.component(.month, from: .now))
-        _selectedYear = State(initialValue: Calendar.current.component(.year, from: .now))
+        _selectedMonth = State(initialValue: Calendar.current.component(.month, from: .sessionReference))
+        _selectedYear = State(initialValue: Calendar.current.component(.year, from: .sessionReference))
     }
 
     var body: some View {
@@ -111,6 +111,19 @@ struct TimesheetView: View {
                 }
             }
             .alert("Export.Failed", isPresented: $isExportFailedAlertPresented) {}
+            #if DEBUG && ATELIER_SCREENSHOTS && targetEnvironment(simulator)
+            .task {
+                switch UserDefaults.standard.string(forKey: "ScreenshotDetail") {
+                case "session":
+                    var query = FetchDescriptor<ClockEntry>(sortBy: [SortDescriptor(\.clockInTime, order: .reverse)])
+                    query.fetchLimit = 1
+                    entryBeingEdited = try? context.fetch(query).first
+                case "export":
+                    isExportOptionsOpen = true
+                default: break
+                }
+            }
+            #endif
             .sheet(item: $entryBeingEdited) { entry in
                 EntryEditor(entry)
                     .navigationTransition(.zoom(sourceID: entry.id, in: namespace))

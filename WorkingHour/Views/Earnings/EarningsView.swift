@@ -55,6 +55,11 @@ struct EarningsView: View {
         NavigationStack {
             EarningsList(period: selectedPeriod)
                 .navigationTitle("ViewTitle.Earnings")
+                #if DEBUG && ATELIER_SCREENSHOTS && targetEnvironment(simulator)
+                .navigationDestination(isPresented: .constant(UserDefaults.standard.string(forKey: "ScreenshotDetail") == "pay")) {
+                    PaySettingsView()
+                }
+                #endif
                 .toolbarTitleDisplayMode(.inlineLarge)
                 .safeAreaInset(edge: .top, spacing: 0.0) {
                     Picker("Earnings.Period", selection: $selectedPeriod) {
@@ -94,7 +99,7 @@ struct EarningsList: View {
     init(period: EarningsPeriod) {
         self.period = period
 
-        let predicate = WorkSessionStore.predicate(in: period.interval(containing: .now))
+        let predicate = WorkSessionStore.predicate(in: period.interval(containing: .sessionReference))
         _entries = Query(filter: predicate, sort: [SortDescriptor(\.clockInTime)])
     }
 

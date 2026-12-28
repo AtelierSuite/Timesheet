@@ -9,6 +9,24 @@ import Komponents
 import SwiftData
 import SwiftUI
 
+#if DEBUG && ATELIER_SCREENSHOTS && targetEnvironment(simulator)
+@main
+struct WorkingHourApp: App {
+    @StateObject var navigator = Navigator<TabType, ViewPath>()
+
+    init() {
+        ScreenshotSessions.seed(in: SharedModelContainer.shared.container.mainContext)
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            MainTabView()
+                .environmentObject(navigator)
+                .modelContainer(SharedModelContainer.shared.container)
+        }
+    }
+}
+#else
 @main
 struct WorkingHourApp: App {
 
@@ -80,3 +98,4 @@ struct WorkingHourApp: App {
         }
     }
 }
+#endif

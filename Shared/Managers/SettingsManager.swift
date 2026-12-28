@@ -11,7 +11,11 @@ import Foundation
 @Observable
 final class SettingsManager {
 
+    #if DEBUG && ATELIER_SCREENSHOTS && targetEnvironment(simulator)
+    static let shared = SettingsManager(defaults: .standard)
+    #else
     static let shared = SettingsManager()
+    #endif
 
     private let defaults: UserDefaults
 

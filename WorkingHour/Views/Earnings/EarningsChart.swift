@@ -104,7 +104,7 @@ struct EarningsChart: View {
 
     /// Pins the x axis to the full period so partial data doesn't stretch.
     private var chartDomain: ClosedRange<Date> {
-        let interval = period.interval(containing: .now)
+        let interval = period.interval(containing: .sessionReference)
         return interval.start...interval.end
     }
 }

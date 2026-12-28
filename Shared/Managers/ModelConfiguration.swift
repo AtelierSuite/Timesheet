@@ -29,10 +29,14 @@ public class SharedModelContainer {
             BreakWindow.self
         ])
 
+        #if DEBUG && ATELIER_SCREENSHOTS && targetEnvironment(simulator)
+        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        #else
         let modelConfiguration = ModelConfiguration(
             schema: schema,
             groupContainer: .identifier("group.com.tsubuzaki.WorkingHour")
         )
+        #endif
 
         do {
             return try ModelContainer(for: schema, configurations: [modelConfiguration])
