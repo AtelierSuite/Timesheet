@@ -35,7 +35,19 @@ final class AppStoreScreenshots: XCTestCase {
             "01-clock": Stage("Millennium Festival", "ミレニアム文化祭"),
             "02-timesheet": Stage("2026", "2026", ["-ScreenshotHistory", "YES"], [.tap("History", "履歴")]),
             "03-tasks": Stage("Playtest the new level", "新ステージの動作を確認", [], [.tap("Edit Tasks", "タスクを編集")]),
-            "04-earnings": Stage("Estimated Earnings", "収入見込", [], [.tap("Earnings", "収入")])
+            "04-earnings": Stage("Estimated Earnings", "収入見込", [], [.tap("Earnings", "収入")]),
+            "05-session": Stage("Edit Entry", "打刻時間を編集", ["-ScreenshotHistory", "YES", "-ScreenshotDetail", "session"], [
+                .tap("History", "履歴")
+            ]),
+            "06-export": Stage("Export Options", "書き出しオプション", ["-ScreenshotHistory", "YES", "-ScreenshotDetail", "export"], [
+                .tap("History", "履歴")
+            ]),
+            "07-pay": Stage("1.5", "1.5", ["-ScreenshotDetail", "pay"], [
+                .tap("Earnings", "収入"), .tap("Overtime Multiplier, 1×", "残業割増率、1×")
+            ]),
+            "08-project": Stage("Test the score counter", "スコア表示をテスト", [], [
+                .tap("Projects", "プロジェクト"), .tap("Game Development Club", "ゲーム開発部")
+            ])
         ]
     }
 
@@ -74,9 +86,9 @@ final class AppStoreScreenshots: XCTestCase {
         let plan = try XCTUnwrap(environment["SCREENSHOT_IDS"]).split(separator: ",").map(String.init)
         let only = Set((environment["ONLY"] ?? "").split(separator: ",").map(String.init))
         XCTAssertEqual(Set(plan), Set(stages.keys))
-        XCTAssertTrue((3...10).contains(plan.count))
+        XCTAssertTrue(plan.count == 8)
         XCTAssertTrue(only.isSubset(of: Set(plan)))
-        guard only.isSubset(of: Set(plan)), Set(plan) == Set(stages.keys), (3...10).contains(plan.count) else { return }
+        guard only.isSubset(of: Set(plan)), Set(plan) == Set(stages.keys), plan.count == 8 else { return }
         var first = true
         for name in plan where only.isEmpty || only.contains(name) {
             print("Staging \(device)/\(language)/\(name)")

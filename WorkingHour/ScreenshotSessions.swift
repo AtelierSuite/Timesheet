@@ -24,12 +24,18 @@ enum ScreenshotSessions {
         let tasks = japanese
             ? ["出展団体の案内図を仕上げる", "新ステージの動作を確認", "展示用ドローンを組み立てる"]
             : ["Finish the map of club exhibits", "Playtest the new level", "Assemble the display drone"]
+        let gameTasks = japanese
+            ? ["スコア表示をテスト", "主人公のドット絵を描く", "チュートリアルを調整", "テスト会の感想を整理",
+               "ステージの背景を仕上げる", "体験版を準備", "アリスと操作方法を確認"]
+            : ["Test the score counter", "Draw hero sprites", "Balance the tutorial", "Review playtest notes",
+               "Finish the stage background", "Prepare a playable demo", "Check the controls with Aris"]
+        var gameTaskIndex = 0
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: .sessionReference)
         let groups = projects.map { name in
             let project = Project(name: name)
             project.id = name
-            project.createdAt = today
+            project.createdAt = today.addingTimeInterval(Double(projects.firstIndex(of: name) ?? 0))
             context.insert(project)
             return project
         }
@@ -51,7 +57,14 @@ enum ScreenshotSessions {
                 context.insert(pause)
             }
             for projectIndex in index == 0 ? Array(groups.indices) : [index % groups.count] {
-                let task = ProjectTask(taskDescription: tasks[projectIndex], clockEntry: entry, project: groups[projectIndex])
+                let description: String
+                if projectIndex == 1 && index > 0 {
+                    description = gameTasks[gameTaskIndex % gameTasks.count]
+                    gameTaskIndex += 1
+                } else {
+                    description = tasks[projectIndex]
+                }
+                let task = ProjectTask(taskDescription: description, clockEntry: entry, project: groups[projectIndex])
                 task.id = "task-\(index)-\(projectIndex)"
                 task.createdAt = start.addingTimeInterval(Double(projectIndex) * 60)
                 context.insert(task)

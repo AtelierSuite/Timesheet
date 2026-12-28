@@ -111,6 +111,19 @@ struct TimesheetView: View {
                 }
             }
             .alert("Export.Failed", isPresented: $isExportFailedAlertPresented) {}
+            #if DEBUG && ATELIER_SCREENSHOTS && targetEnvironment(simulator)
+            .task {
+                switch UserDefaults.standard.string(forKey: "ScreenshotDetail") {
+                case "session":
+                    var query = FetchDescriptor<ClockEntry>(sortBy: [SortDescriptor(\.clockInTime, order: .reverse)])
+                    query.fetchLimit = 1
+                    entryBeingEdited = try? context.fetch(query).first
+                case "export":
+                    isExportOptionsOpen = true
+                default: break
+                }
+            }
+            #endif
             .sheet(item: $entryBeingEdited) { entry in
                 EntryEditor(entry)
                     .navigationTransition(.zoom(sourceID: entry.id, in: namespace))
